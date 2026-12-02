@@ -1,7 +1,8 @@
 #!/usr/bin/env fish
 # Fedora 45+ / Umbriel / Noctalia
 # Run as your normal user: fish install.fish
-# Installs applications, deploys dotfiles and greetd config, and restores MesloLGS Nerd Font.
+# Installs applications, deploys dotfiles and greetd config, restores MesloLGS,
+# and installs a compatible CachyOS kernel alongside Fedora when appropriate.
 # Noninteractive after initial sudo authentication; stops on errors or conflicts.
 
 function run
@@ -309,6 +310,138 @@ if test -f "$greetd_config"
 else
     echo "No saved greetd config at $greetd_config; skipping config deployment and service enablement."
 end
+
+# Install the Fedora port of CachyOS alongside the stock Fedora kernel.
+# Default: skip VMs, containers and Secure Boot systems. Override VM skip
+# with CACHYOS_IN_VM=1; skip this entire stage with CACHYOS_KERNEL=0.
+# Keep the existing default boot entry until the new kernel is tested.
+function install_cachyos_kernel
+    if set -q CACHYOS_KERNEL[1]; and test "$CACHYOS_KERNEL" = 0
+        echo 'CachyOS kernel installation disabled.'
+        return 0
+    end
+    if test (uname -m) != x86_64
+        echo 'Skipping CachyOS: this installer supports its x86_64 builds only.'
+        return 0
+    end
+    if not type -q systemd-detect-virt
+        echo 'Skipping CachyOS: cannot reliably detect virtualization.'
+        return 0
+    end
+    if systemd-detect-virt --container --quiet
+        echo 'Skipping CachyOS: containers share their host kernel.'
+        return 0
+    end
+    if systemd-detect-virt --vm --quiet
+        if not set -q CACHYOS_IN_VM[1]; or test "$CACHYOS_IN_VM" != 1
+            echo 'Skipping CachyOS in a VM (set CACHYOS_IN_VM=1 to test it).'
+            return 0
+        end
+    end
+
+    # glibc reports ISA levels supported by the actual CPU and OS, including
+    # virtual CPUs. Do not infer compatibility from a marketing/model name.
+    set -l loader /lib64/ld-linux-x86-64.so.2
+    if not test -x "$loader"
+        echo 'Skipping CachyOS: x86-64 glibc loader unavailable.'
+        return 0
+    end
+    set -l hwcaps (env LC_ALL=C "$loader" --help)
+    or begin
+        echo 'Skipping CachyOS: CPU compatibility check failed.'
+        return 0
+    end
+    set -l level
+    if string match -qr '^\s*x86-64-v3 \(supported, searched\)' -- $hwcaps
+        set level v3
+    else if string match -qr '^\s*x86-64-v2 \(supported, searched\)' -- $hwcaps
+        set level v2
+    else
+        echo 'Skipping CachyOS: CPU does not report x86-64-v2 or v3 support.'
+        return 0
+    end
+
+    # A third-party kernel may not be trusted by the Fedora Secure Boot chain.
+    # Never disable Secure Boot or enroll keys automatically.
+    if test -d /sys/firmware/efi
+        run sudo -n dnf install -y mokutil
+        set -l sb (sudo -n env LC_ALL=C mokutil --sb-state 2>&1)
+        or begin
+            echo 'Skipping CachyOS: Secure Boot state could not be verified.'
+            return 0
+        end
+        if not string match -q 'SecureBoot disabled' -- $sb
+            echo 'Skipping CachyOS: Secure Boot enabled or state uncertain.'
+            return 0
+        end
+    end
+
+    # The Fedora LTO COPR can interfere with GCC-kernel AKMOD builds. Prefer
+    # GCC if akmods/DKMS or a GCC CachyOS kernel is already installed.
+    set -l compiler lto
+    if rpm -q akmods >/dev/null 2>&1; or rpm -q dkms >/dev/null 2>&1; or \
+            rpm -q kernel-cachyos-core >/dev/null 2>&1; or \
+            rpm -q kernel-cachyos-lts-core >/dev/null 2>&1
+        set compiler gcc
+    end
+    set -l project bieszczaders/kernel-cachyos
+    set -l kernel kernel-cachyos
+    if test "$level" = v2
+        set kernel kernel-cachyos-lts
+    end
+    if test "$compiler" = lto
+        set project bieszczaders/kernel-cachyos-lto
+        set kernel "$kernel"-lto
+    end
+    set -l cpu (env LC_ALL=C lscpu | string match -r '^Model name:.*$' | head -n 1)
+    echo "$cpu"
+    echo "CachyOS selection: $kernel ($level, $compiler)"
+
+    # Stock Fedora remains a recovery option. Do not use --allowerasing or
+    # remove any existing kernels. Require an existing default boot image.
+    if not rpm -q kernel-core >/dev/null 2>&1
+        echo 'Skipping CachyOS: no stock Fedora kernel-core installed for recovery.'
+        return 0
+    end
+    run sudo -n dnf install -y dnf5-plugins grubby
+    set -l old_default (sudo -n grubby --default-kernel)
+    or begin
+        echo 'Skipping CachyOS: could not identify the current boot entry.'
+        return 0
+    end
+    if test (count $old_default) -ne 1; or not sudo -n test -f "$old_default"
+        echo 'Skipping CachyOS: existing default kernel image could not be verified.'
+        return 0
+    end
+
+    # COPR enablement and GPG key imports are noninteractive; signatures
+    # are still checked. A missing package/repository is a real error.
+    run sudo -n dnf -y copr enable "$project"
+    # Prevent install-only cleanup from removing recovery kernels in this transaction.
+    set -l devel "$kernel"-devel-matched
+    echo "+ sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel"
+    if not sudo -n dnf install -y --setopt=installonly_limit=0 "$kernel" "$devel"
+        sudo -n grubby --set-default="$old_default"; or echo 'WARNING: could not restore previous boot default.' >&2
+        echo 'CachyOS kernel installation failed.' >&2
+        exit 1
+    end
+    # Fedora kernel package hooks can change the default during installation.
+    # Restore it explicitly; do not install a persistent default-switch hook.
+    run sudo -n grubby --set-default="$old_default"
+    run rpm -q "$kernel" "$devel"
+    echo "Installed $kernel. Previous boot default retained: $old_default"
+    echo 'Select the CachyOS entry in GRUB to test it before changing the default.'
+    if type -q getenforce; and test (getenforce) != Disabled
+        echo 'CachyOS Fedora maintainers recommend the SELinux module-loading policy:'
+        echo '  sudo setsebool -P domain_kernel_load_modules on'
+        echo 'Review this policy before booting CachyOS; the installer leaves SELinux unchanged.'
+    end
+    echo 'After a successful test boot, set it as default if desired:'
+    echo '  sudo grubby --set-default=/boot/vmlinuz-(uname -r)  # Fish, while booted into CachyOS'
+end
+
+# Keep kernel work last so the regular desktop is deployed even if COPR fails.
+install_cachyos_kernel
 
 echo 'Application installation, dotfiles deployment, and font setup complete.'
 echo 'Log out and back in to apply session-level changes.'
