@@ -1,0 +1,6 @@
+# Session startup and compositor defaults.
+
+[general]
+mod_key = "Super"
+autostart = ["noctalia"]
+show_cheatsheet = false

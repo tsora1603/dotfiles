@@ -1,0 +1,13 @@
+# Layer surface rules (order matters).
+
+[[layer_rule]]
+match.namespace = '^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd)$'
+blur = true
+blur_optimized = false
+blur_ignore_alpha = 0.5
+blur_popups = true
+
+[[layer_rule]]
+match.namespace = '^noctalia-window-switcher$'
+blur = true
+blur_optimized = false

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+  "logo": {
+    "type": "builtin",
+    "color": {
+      "1": "#527b98",
+      "2": "#514b42"
+    },
+    "padding": { "top": 2, "left": 3 }
+  },
+
+  "display": {
+    "separator": " ",
+    "color": {
+      "keys": "#a39a8b",
+      "title": "#657b35",
+      "separator": "#a39a8b",
+      "output": "default"
+    },
+
+    "constants": [
+      "╺╺╺───────────────────────────────────────────────╺╺╺",
+      "│\u001b[53C│\u001b[54D",
+      "┇\u001b[53C┇\u001b[54D",
+      "\u001b[43C│",
+      "\u001b[45C┇\u001b[66D"
+    ],
+
+    "common": { "ndigits": 0 },
+
+    "percent": {
+      "type": ["bar", "bar-monochrome"],
+      "color": {
+        "green": "#657b35",
+        "yellow": "#897039",
+        "red": "#b34d45"
+      }
+    },
+
+    "bar": {
+      "width": 8,
+      "border": { "left": "󰮯 ", "right": "󰊠 " },
+      "char": { "elapsed": "", "total": " " },
+      "color": {
+        "elapsed": "#657b35",
+        "total": "#a39a8b",
+        "border": "#a39a8b"
+      }
+    }
+  },
+
+  "modules": [
+    {
+      "type": "title",
+      "format": "{#keys}╔{$1}╗\u001b[52D{##657b35} [ {user-name}@{host-name} 🖥  ] "
+    },
+
+    // System
+    {
+      "type": "custom",
+      "format": "{##657b35}󰟀 System/{#keys}{$5}{#}"
+    },
+    {
+      "type": "os",
+      "key": "{#keys}{$2}{##657b35} ├󰣛 "
+    },
+    {
+      "type": "kernel",
+      "key": "{#keys}{$2}{##657b35} ├ "
+    },
+    {
+      "type": "packages",
+      "key": "{#keys}{$2}{##657b35} ├ "
+    },
+    {
+      "type": "custom",
+      "format": "{#keys}{$2}{#}{##657b35} └ Age-and-uptime/"
+    },
+    {
+      "type": "disk",
+      "key": "{#keys}{$2}{##657b35}    ├ ",
+      "folders": "/",
+      "format": "{days} days"
+    },
+    {
+      "type": "uptime",
+      "key": "{#keys}{$2}{##657b35}    └󰾨 "
+    },
+
+    // Software
+    {
+      "type": "custom",
+      "format": "{##897039} Software/{#keys}{$4}{#}"
+    },
+    {
+      "type": "custom",
+      "format": "{#keys}{$2}{#}{##897039} ├ Desktop/"
+    },
+    {
+      "type": "command",
+      "key": "{#keys}{$2}{##897039} │  ├󰏒 ",
+      "text": "echo noctalia"
+    },
+    {
+      "type": "wm",
+      "key": "{#keys}{$2}{##897039} │  ├󰽥 ",
+      "format": "{pretty-name} {version}"
+    },
+    {
+      "type": "de",
+      "key": "{#keys}{$2}{##897039} │  └ ",
+      "format": "{pretty-name} {version}"
+    },
+    {
+      "type": "custom",
+      "format": "{#keys}{$2}{#}{##897039} └ Terminal/"
+    },
+    {
+      "type": "terminal",
+      "key": "{#keys}{$2}{##897039}    ├󰊠 "
+    },
+    {
+      "type": "shell",
+      "key": "{#keys}{$2}{##897039}    └ "
+    },
+
+    // Hardware
+    {
+      "type": "custom",
+      "format": "{##397c79} Hardware/{#keys}{$4}{#}"
+    },
+    {
+      "type": "command",
+      "key": "{#keys}{$2}{##397c79} ├ ",
+      "text": "\"$HOME/.config/fastfetch/cpu-temp-icon.sh\""
+    },
+    {
+      "type": "command",
+      "key": "{#keys}{$2}{##397c79} ├󰾲 ",
+      "text": "\"$HOME/.config/fastfetch/gpu-temp-icon.sh\""
+    },
+    {
+      "type": "memory",
+      "key": "{#keys}{$2}{##397c79} └ ",
+      "format": "{used} / {total}"
+    },
+
+    // Disks
+    {
+      "type": "custom",
+      "format": "{##56738d} Disks/   {#keys}{$4}{#}"
+    },
+    {
+      "type": "disk",
+      "key": "{#keys}{$2}{##56738d} ├ [root]           ",
+      "folders": "/",
+      "format": "{size-percentage-bar} | {size-free} Free"
+    },
+    {
+      "type": "disk",
+      "key": "{#keys}{$2}{##56738d} └ [{name}]         ",
+      "folders": "/mnt/backup",
+      "hideFS": "autofs",
+      "format": "{size-percentage-bar} | {size-free} Free"
+    },
+
+    // Footer
+    {
+      "type": "custom",
+      "format": "{#keys}╠{$1}╣"
+    },
+    {
+      "type": "colors",
+      "key": "{#keys}{$3}{##a39a8b}  colors",
+      "symbol": "circle"
+    },
+    {
+      "type": "custom",
+      "format": "{#keys}╚{$1}╝"
+    }
+  ]
+}

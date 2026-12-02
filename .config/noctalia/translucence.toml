@@ -1,0 +1,10 @@
+# Noctalia native user templates. Each entry only runs for an installed client.
+[theme.templates.user.translucence_vesktop]
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/translucence.css"
+output_path = "$XDG_CONFIG_HOME/vesktop/themes/Translucence-Noctalia.theme.css"
+requires_path = "$XDG_CONFIG_HOME/vesktop"
+
+[theme.templates.user.translucence_vesktop_flatpak]
+input_path = "$XDG_CONFIG_HOME/noctalia/templates/translucence.css"
+output_path = "~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/Translucence-Noctalia.theme.css"
+requires_path = "~/.var/app/dev.vencord.Vesktop/config/vesktop"

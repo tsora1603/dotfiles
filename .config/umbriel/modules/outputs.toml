@@ -1,0 +1,16 @@
+# Monitor modes, positions, rotation and workspace axes.
+
+[output.DP-1]
+mode = "3440x1440@99.997"
+scale = 1.0
+transform = "normal"
+position = [5360, 1486]
+vrr = "fullscreen"
+hdr = "auto"
+
+[output.HDMI-A-2]
+mode = "1920x1080@100.000"
+position = [8800, 1263]
+scale = 1.0
+transform = "270"
+workspace_axis = "horizontal"

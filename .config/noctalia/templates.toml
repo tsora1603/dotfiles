@@ -1,0 +1,6 @@
+[theme.templates.user.frosted_glass]
+input_path = "~/.config/noctalia/templates/frosted-glass.css"
+output_path = [
+    "~/.config/vesktop/themes/noctalia-frosted-glass.theme.css",
+    "~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/noctalia-frosted-glass.theme.css",
+]

@@ -1,0 +1,37 @@
+schema_version = 1
+
+[browser]
+accessed_column_width = 156
+background_opacity = 0.6
+chooser_directories_first = true
+chooser_hidden_last = false
+chooser_list_icon_size = 24
+chooser_show_preview = false
+chooser_sort_by = "name"
+chooser_sort_descending = true
+chooser_start_folder = "last"
+chooser_view_mode = "grid"
+column_order = [ "modified", "type", "size", "accessed", "created", "owner", "group", "permissions", "location" ]
+corner_radius_scale = 0.7
+created_column_width = 156
+directories_first = true
+expandable_folders = true
+grid_icon_size = 80
+group_column_width = 128
+hidden_last = false
+location_column_width = 260
+modified_column_width = 156
+name_column_width = 672
+owner_column_width = 128
+permissions_column_width = 112
+preview_width = 412
+remember_folder_views = true
+show_hidden = true
+show_preview = false
+show_sidebar = true
+size_column_width = 118
+sort_by = "name"
+sort_descending = false
+thumbnail_policy = "all"
+type_column_width = 152
+view_mode = "list"

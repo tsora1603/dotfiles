@@ -1,0 +1,70 @@
+/**
+ * @name Noctalia Frosted Glass
+ * @author Gibbu (Noctalia adaptation)
+ * @version 2.2.0
+ * @description Native transparency with dynamic Noctalia colors
+ */
+
+@import url("https://raw.githubusercontent.com/DiscordStyles/FrostedGlass/deploy/FrostedGlass.css");
+
+:root {
+    /* Native wallpaper transparency */
+    --background-image: transparent;
+    --background-image-blur: 0px;
+    --background-image-size: cover;
+    --background-image-position: center;
+
+    /* User popouts */
+    --popout-image: linear-gradient(
+        {{ colors.surface.dark.hex }},
+        {{ colors.surface.dark.hex }}
+    );
+    --popout-image-blur: 0px;
+    --popout-image-size: cover;
+    --popout-image-position: center;
+
+    /* Modals and menus */
+    --overlay-image: var(--popout-image);
+    --overlay-image-blur: 0px;
+    --overlay-image-size: cover;
+    --overlay-image-position: center;
+    --overlay-brightness: 0;
+
+    /* Home button */
+    --home-button-image: url("https://discordstyles.github.io/FrostedGlass/discord.svg");
+    --home-button-size: 60%;
+    --home-button-position: center;
+
+    /* Panel transparency */
+    --serverlist-brightness: 0.45;
+    --left-brightness: 0.45;
+    --middle-brightness: 0.35;
+    --right-brightness: 0.45;
+
+    /* Dynamic Noctalia colors */
+    --gradient-primary: {{ colors.primary.dark.rgb_csv }};
+    --gradient-secondary: {{ colors.secondary.dark.rgb_csv }};
+    --gradient-direction: 320deg;
+
+    --tint-colour: {{ colors.surface.dark.rgb_csv }};
+    --tint-brightness: 0.25;
+
+    /* Appearance */
+    --window-padding: 10px;
+    --window-roundness: 12px;
+    --scrollbar-colour: rgba({{ colors.on_surface.dark.rgb_csv }}, 0.1);
+    --link-colour: {{ colors.primary.dark.hex }};
+    --font: "gg sans";
+
+    --update-notice-1: none;
+}
+
+html,
+body,
+#app-mount {
+    background: transparent !important;
+}
+
+#app-mount .bg__960e4::before {
+    backdrop-filter: none !important;
+}

@@ -1,0 +1,15 @@
+# Keyboard, touchpad and focus behavior.
+
+[input.keyboard]
+layout = "us"
+variant = "altgr-intl"
+numlock_toggle = true
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+
+[input.focus]
+follows_mouse = "sloppy"
+follows_mouse_max_scroll = 0.05
+hover_raises = false

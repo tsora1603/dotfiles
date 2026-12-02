@@ -1,0 +1,32 @@
+# Umbriel configuration
+# Reference: https://docs.noctalia.dev/umbriel/
+# Check against your installed build: umbriel config validate
+
+# Required modules: edit the relevant file in modules/.
+[include]
+files = [
+    "modules/general.toml",
+    "modules/outputs.toml",
+    "modules/input.toml",
+    "modules/layout.toml",
+    "modules/appearance.toml",
+    "modules/window-rules.toml",
+    "modules/layer-rules.toml",
+    "modules/keybinds.toml",
+    "modules/scratchpads.toml",
+]
+
+# Optional, externally managed files; keep these in the config directory.
+[include.optional]
+files = ["cursor.toml", "noctalia.toml"]
+
+# Explicit overrides retained here so they take precedence over optional files.
+[input.cursor]
+follows_focus = true
+
+[colors.border]
+focused = "#7fc8ff"
+unfocused = "#505050"
+
+[effects]
+cursor = ""

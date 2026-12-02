@@ -1,0 +1,9 @@
+# Runtime files
+*.lock
+icon-theme.cache
+
+# Backup files
+*.bak
+
+# File manager metadata
+.directory

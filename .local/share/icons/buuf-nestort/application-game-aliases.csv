@@ -1,0 +1,503 @@
+Icon name,Kind,Original artwork,Status
+minecraft,game,Buuf/Papers/Scriptures/Tree Script.png,default replaced; original preserved
+blender-buuf,application,"Buuf/Executeable/Multimedia, Graphics/3D modeling app. Take the women to safety!.png",alternative (existing icon kept)
+org.blender.Blender-buuf,application,"Buuf/Executeable/Multimedia, Graphics/3D modeling app. Take the women to safety!.png",alternative (existing icon kept)
+gnome-control-center-buuf,application,"Buuf/Executeable/Settings and System Utilities/A duck loves bread, but he does not have the capacity to buy a loaf..png",alternative (existing icon kept)
+journal,application,Buuf/Executeable/Boring Apps (Accessories & Office)/A Proper Journal Icon.png,new alias
+rednotebook,application,Buuf/Executeable/Boring Apps (Accessories & Office)/A Proper Journal Icon.png,new alias
+transmission-buuf,application,"Buuf/Executeable/Acquisition, another reason to switch..png",alternative (existing icon kept)
+com.transmissionbt.Transmission,application,"Buuf/Executeable/Acquisition, another reason to switch..png",new alias
+mission-center,application,"Buuf/Executeable/Settings and System Utilities/Activity Monitor, System Monitor, or Task Manager.png",new alias
+io.missioncenter.MissionCenter-buuf,application,"Buuf/Executeable/Settings and System Utilities/Activity Monitor, System Monitor, or Task Manager.png",alternative (existing icon kept)
+resources,application,"Buuf/Executeable/Settings and System Utilities/Activity Monitor, System Monitor, or Task Manager.png",new alias
+net.nokyan.Resources,application,"Buuf/Executeable/Settings and System Utilities/Activity Monitor, System Monitor, or Task Manager.png",new alias
+btop-buuf,application,"Buuf/Executeable/Settings and System Utilities/Activity Monitor, System Monitor, or Task Manager.png",alternative (existing icon kept)
+contacts,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Address Book.png,new alias
+document-settings,application,Buuf/Executeable/App.png,new alias
+drawing,application,Buuf/Extre/Bonus/Apps/applications-accessories.png,new alias
+com.github.maoschanz.drawing,application,Buuf/Extre/Bonus/Apps/applications-accessories.png,new alias
+stellarium-buuf,application,Buuf/Executeable/Astrology App.png,alternative (existing icon kept)
+org.stellarium.Stellarium,application,Buuf/Executeable/Astrology App.png,new alias
+biology,application,Buuf/Executeable/Biology App.png,new alias
+bluetooth-manager,application,Buuf/Executeable/Settings and System Utilities/Bluetooth.png,new alias
+blueman-manager,application,Buuf/Executeable/Settings and System Utilities/Bluetooth.png,new alias
+mail-unread,application,Buuf/Extre/Bonus/Apps/Boring Envelope.png,new alias
+firewall-config-buuf,application,Buuf/Extre/Bonus/Apps/Bray Firewall.png,alternative (existing icon kept)
+gufw-buuf,application,Buuf/Extre/Bonus/Apps/Brick Wall on Desktop.png,alternative (existing icon kept)
+brasero-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Burn.png",alternative (existing icon kept)
+org.gnome.Brasero,application,"Buuf/Executeable/Multimedia, Graphics/Burn.png",new alias
+sound-juicer-buuf,application,Buuf/Extre/Bonus/Apps/But the bubble-gum prince wasn't afraid....png,alternative (existing icon kept)
+calendar,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Calendar.png,new alias
+org.gnome.Calendar-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Calendar.png,alternative (existing icon kept)
+kalendar-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Calendar.png,alternative (existing icon kept)
+org.kde.merkuro.calendar,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Calendar.png,new alias
+k3b-buuf,application,"Buuf/Executeable/Multimedia, Graphics/CD Forge.png",alternative (existing icon kept)
+org.kde.k3b,application,"Buuf/Executeable/Multimedia, Graphics/CD Forge.png",new alias
+gucharmap-buuf,application,Buuf/Executeable/Settings and System Utilities/Character Map.png,alternative (existing icon kept)
+org.gnome.Characters-buuf,application,Buuf/Executeable/Settings and System Utilities/Character Map.png,alternative (existing icon kept)
+copyq,application,Buuf/Executeable/Settings and System Utilities/Clipboard Manager.png,new alias
+com.github.hluk.copyq,application,Buuf/Executeable/Settings and System Utilities/Clipboard Manager.png,new alias
+cliphist,application,Buuf/Executeable/Settings and System Utilities/Clipboard Manager.png,new alias
+window-settings,application,Buuf/Executeable/Settings and System Utilities/Cog Window Pro Beta Prerelease Candidate Deluxe Starter Edition.png,new alias
+display-color-settings,application,Buuf/Executeable/Settings and System Utilities/Color Settings.png,new alias
+colord,application,Buuf/Executeable/Settings and System Utilities/Color Settings.png,new alias
+bluefish-buuf,application,Buuf/Extre/Bonus/Apps/Denver Nuggets endorsed blogging software..png,alternative (existing icon kept)
+org.gnome.Bluefish,application,Buuf/Extre/Bonus/Apps/Denver Nuggets endorsed blogging software..png,new alias
+desktop-drawing,application,"Buuf/Executeable/Multimedia, Graphics/Desktastic.png",new alias
+scribus-buuf,application,Buuf/Extre/Bonus/Apps/Desktop Publishing.png,alternative (existing icon kept)
+org.scribus.Scribus,application,Buuf/Extre/Bonus/Apps/Desktop Publishing.png,new alias
+desktop-settings,application,Buuf/Executeable/Settings and System Utilities/Desktop Settings.png,new alias
+nwg-look-buuf,application,Buuf/Executeable/Settings and System Utilities/Desktop Settings.png,alternative (existing icon kept)
+qt6ct,application,Buuf/Executeable/Settings and System Utilities/Desktop Settings.png,new alias
+qt5ct,application,Buuf/Executeable/Settings and System Utilities/Desktop Settings.png,new alias
+lxappearance,application,Buuf/Executeable/Settings and System Utilities/Desktop Settings.png,new alias
+device-manager,application,Buuf/Executeable/Settings and System Utilities/Device Manager. System Profiler..png,new alias
+hardinfo2-buuf,application,Buuf/Executeable/Settings and System Utilities/Device Manager. System Profiler..png,alternative (existing icon kept)
+dictionary,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Dictionary.png,new alias
+goldendict-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Dictionary.png,alternative (existing icon kept)
+goldendict-ng,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Dictionary.png,new alias
+video-effects,application,"Buuf/Executeable/Multimedia, Graphics/Diva.png",new alias
+dreamweaver,application,Buuf/Extre/Bonus/Apps/Dreamweaver.png,new alias
+dvd-authoring,application,"Buuf/Executeable/Multimedia, Graphics/DVD Hammering Software.png",new alias
+epiphany,application,Buuf/Executeable/Epiphany. There will be no Internet Explorer icon..png,new alias
+org.gnome.Epiphany-buuf,application,Buuf/Executeable/Epiphany. There will be no Internet Explorer icon..png,alternative (existing icon kept)
+gnome-web,application,Buuf/Executeable/Epiphany. There will be no Internet Explorer icon..png,new alias
+evolution-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Evolution.png,alternative (existing icon kept)
+org.gnome.Evolution,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Evolution.png,new alias
+file-manager-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/File Manager.png,alternative (existing icon kept)
+luciole,application,Buuf/Executeable/Boring Apps (Accessories & Office)/File Manager.png,new alias
+dev.noctalia.luciole-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/File Manager.png,alternative (existing icon kept)
+thunar-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/File Manager.png,alternative (existing icon kept)
+org.gnome.Nautilus-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/File Manager.png,alternative (existing icon kept)
+org.kde.dolphin-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/File Manager.png,alternative (existing icon kept)
+video-editor,application,"Buuf/Executeable/Multimedia, Graphics/Film Reel Cutting Software Derp.png",new alias
+losslesscut-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Film Reel Cutting Software Derp.png",alternative (existing icon kept)
+no.mifi.losslesscut,application,"Buuf/Executeable/Multimedia, Graphics/Film Reel Cutting Software Derp.png",new alias
+firefox-buuf,application,Buuf/Executeable/Firefox.png,alternative (existing icon kept)
+org.mozilla.firefox-buuf,application,Buuf/Executeable/Firefox.png,alternative (existing icon kept)
+folder-settings,application,Buuf/Executeable/Settings and System Utilities/Folder Options.png,new alias
+font-manager,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Font Book.png,new alias
+org.gnome.font-viewer-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Font Book.png,alternative (existing icon kept)
+com.github.FontManager.FontManager-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Font Book.png,alternative (existing icon kept)
+filezilla-buuf,application,Buuf/Executeable/FTP.png,alternative (existing icon kept)
+org.filezillaproject.Filezilla,application,Buuf/Executeable/FTP.png,new alias
+gdm-settings,application,Buuf/Executeable/Settings and System Utilities/GDM.png,new alias
+io.github.realmazharhussain.GdmSettings,application,Buuf/Executeable/Settings and System Utilities/GDM.png,new alias
+gimp-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Gimp!.png",alternative (existing icon kept)
+org.gimp.GIMP-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Gimp!.png",alternative (existing icon kept)
+desktop-search,application,Buuf/Executeable/Google Desktop..er..Earth.png,new alias
+catfish-buuf,application,Buuf/Executeable/Google Desktop..er..Earth.png,alternative (existing icon kept)
+fsearch,application,Buuf/Executeable/Google Desktop..er..Earth.png,new alias
+io.github.cboxdoerfer.FSearch-buuf,application,Buuf/Executeable/Google Desktop..er..Earth.png,alternative (existing icon kept)
+chat-buuf,application,Buuf/Extre/Bonus/Apps/Happy Chat.png,alternative (existing icon kept)
+vesktop,application,Buuf/Extre/Bonus/Apps/Happy Chat.png,new alias
+dev.vencord.Vesktop-buuf,application,Buuf/Extre/Bonus/Apps/Happy Chat.png,alternative (existing icon kept)
+discord-buuf,application,Buuf/Extre/Bonus/Apps/Happy Chat.png,alternative (existing icon kept)
+com.discordapp.Discord,application,Buuf/Extre/Bonus/Apps/Happy Chat.png,new alias
+disk-usage,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Here's your goddamned Excel icon.png,new alias
+baobab-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Here's your goddamned Excel icon.png,alternative (existing icon kept)
+org.gnome.baobab-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Here's your goddamned Excel icon.png,alternative (existing icon kept)
+filelight-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Here's your goddamned Excel icon.png,alternative (existing icon kept)
+org.kde.filelight,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Here's your goddamned Excel icon.png,new alias
+automator,application,Buuf/Executeable/Homemade App.png,new alias
+notes,application,Buuf/Executeable/Boring Apps (Accessories & Office)/I don't know you but I assume you're a fan of my work..png,new alias
+org.gnome.TextEditor-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/I don't know you but I assume you're a fan of my work..png,alternative (existing icon kept)
+accessibility-buuf,application,"Buuf/Executeable/Settings and System Utilities/I know I contradicted myself, look I don't need that now..png",alternative (existing icon kept)
+image-viewer-buuf,application,Buuf/Extre/Bonus/Apps/If you're gonna live here I can't have you freaking out every time you find a body part..png,alternative (existing icon kept)
+org.gnome.Loupe-buuf,application,Buuf/Extre/Bonus/Apps/If you're gonna live here I can't have you freaking out every time you find a body part..png,alternative (existing icon kept)
+org.kde.gwenview-buuf,application,Buuf/Extre/Bonus/Apps/If you're gonna live here I can't have you freaking out every time you find a body part..png,alternative (existing icon kept)
+document-scanner,application,Buuf/Extre/Bonus/Apps/Inbox with letters..png,new alias
+marker,application,Buuf/Executeable/Boring Apps (Accessories & Office)/InCopy..but who uses InCopy.png,new alias
+text-highlight,application,Buuf/Executeable/Boring Apps (Accessories & Office)/InCopy..but who uses InCopy.png,new alias
+indesign,application,"Buuf/Executeable/Multimedia, Graphics/InDesign.png",new alias
+irc,application,Buuf/Extre/Bonus/Apps/IRC.png,new alias
+hexchat,application,Buuf/Extre/Bonus/Apps/IRC.png,new alias
+io.github.Hexchat-buuf,application,Buuf/Extre/Bonus/Apps/IRC.png,alternative (existing icon kept)
+keyboard-layout,application,Buuf/Executeable/Settings and System Utilities/Keyboard Layout Settings.png,new alias
+input-remapper,application,Buuf/Executeable/Settings and System Utilities/Keyboard Layout Settings.png,new alias
+keyd,application,Buuf/Executeable/Settings and System Utilities/Keyboard Layout Settings.png,new alias
+satellite,application,Buuf/Executeable/Kilo feat. Raekwon.png,new alias
+mail,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Mail.png,new alias
+thunderbird-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Mail.png,alternative (existing icon kept)
+org.mozilla.Thunderbird-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Mail.png,alternative (existing icon kept)
+betterbird,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Mail.png,new alias
+eu.betterbird.Betterbird,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Mail.png,new alias
+audio-editor,application,"Buuf/Executeable/Multimedia, Graphics/MC Software.png",new alias
+audacity-buuf,application,"Buuf/Executeable/Multimedia, Graphics/MC Software.png",alternative (existing icon kept)
+org.audacityteam.Audacity,application,"Buuf/Executeable/Multimedia, Graphics/MC Software.png",new alias
+text-editor-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/MDI Text Editor.png,alternative (existing icon kept)
+mousepad-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/MDI Text Editor.png,alternative (existing icon kept)
+org.xfce.mousepad-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/MDI Text Editor.png,alternative (existing icon kept)
+menu-editor-buuf,application,Buuf/Executeable/Settings and System Utilities/Menu.png,alternative (existing icon kept)
+menulibre-buuf,application,Buuf/Executeable/Settings and System Utilities/Menu.png,alternative (existing icon kept)
+modem-manager-buuf,application,Buuf/Executeable/Settings and System Utilities/Modem Options.png,alternative (existing icon kept)
+input-settings,application,Buuf/Executeable/Settings and System Utilities/Mouse & Keyboard.png,new alias
+piper,application,Buuf/Executeable/Settings and System Utilities/Mouse & Keyboard.png,new alias
+org.freedesktop.Piper,application,Buuf/Executeable/Settings and System Utilities/Mouse & Keyboard.png,new alias
+media-player,application,Buuf/Extre/Bonus/Apps/Movie Player.png,new alias
+mpv-buuf,application,Buuf/Extre/Bonus/Apps/Movie Player.png,alternative (existing icon kept)
+io.mpv.Mpv-buuf,application,Buuf/Extre/Bonus/Apps/Movie Player.png,alternative (existing icon kept)
+celluloid,application,Buuf/Extre/Bonus/Apps/Movie Player.png,new alias
+io.github.celluloid_player.Celluloid-buuf,application,Buuf/Extre/Bonus/Apps/Movie Player.png,alternative (existing icon kept)
+movies,application,"Buuf/Executeable/Multimedia, Graphics/Movie.png",new alias
+kodi-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Movie.png",alternative (existing icon kept)
+tv.kodi.Kodi,application,"Buuf/Executeable/Multimedia, Graphics/Movie.png",new alias
+image-crop,application,Buuf/Executeable/Boring Apps (Accessories & Office)/My parents use that old love excuse to screw me out of toys..png,new alias
+krita-buuf,application,Buuf/Extre/Bonus/Apps/Natural Media.png,alternative (existing icon kept)
+org.kde.krita-buuf,application,Buuf/Extre/Bonus/Apps/Natural Media.png,alternative (existing icon kept)
+mypaint-buuf,application,Buuf/Extre/Bonus/Apps/Natural Media.png,alternative (existing icon kept)
+network-manager-buuf,application,Buuf/Executeable/Settings and System Utilities/Network Connnections.png,alternative (existing icon kept)
+printer-network,application,Buuf/Executeable/Settings and System Utilities/Network Printer Derp.png,new alias
+network-settings,application,Buuf/Executeable/Settings and System Utilities/Network Settings.png,new alias
+network-monitor,application,Buuf/Executeable/Settings and System Utilities/Network Statistics.png,new alias
+network-buuf,application,Buuf/Executeable/Network.png,alternative (existing icon kept)
+network-share,application,Buuf/Executeable/Settings and System Utilities/Networked Pueblo.png,new alias
+rss-reader,application,Buuf/Executeable/Newsreader.png,new alias
+liferea-buuf,application,Buuf/Executeable/Newsreader.png,alternative (existing icon kept)
+newsflash,application,Buuf/Executeable/Newsreader.png,new alias
+io.gitlab.news_flash.NewsFlash,application,Buuf/Executeable/Newsreader.png,new alias
+libreoffice-base-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/OOo Base.png,alternative (existing icon kept)
+org.libreoffice.LibreOffice.base,application,Buuf/Executeable/Boring Apps (Accessories & Office)/OOo Base.png,new alias
+opera-buuf,application,"Buuf/Executeable/Opera needs a new logo you guys, I'm seriously. There's only so much I can do with a red O..png",alternative (existing icon kept)
+com.opera.Opera,application,"Buuf/Executeable/Opera needs a new logo you guys, I'm seriously. There's only so much I can do with a red O..png",new alias
+word-processor,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Pages.png,new alias
+abiword-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Pages.png,alternative (existing icon kept)
+pinta-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Painter, Opencanvas, Artrage.png",alternative (existing icon kept)
+com.github.PintaProject.Pinta,application,"Buuf/Executeable/Multimedia, Graphics/Painter, Opencanvas, Artrage.png",new alias
+photoshop,application,"Buuf/Executeable/Multimedia, Graphics/Photoshop.png",new alias
+photo-manager,application,"Buuf/Executeable/Multimedia, Graphics/Picture Manager er... Inspector.png",new alias
+shotwell-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Picture Manager er... Inspector.png",alternative (existing icon kept)
+org.gnome.Shotwell,application,"Buuf/Executeable/Multimedia, Graphics/Picture Manager er... Inspector.png",new alias
+digikam-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Picture Manager er... Inspector.png",alternative (existing icon kept)
+org.kde.digikam-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Picture Manager er... Inspector.png",alternative (existing icon kept)
+pixel-editor,application,"Buuf/Executeable/Multimedia, Graphics/Pixel Image Editor.png",new alias
+aseprite,application,"Buuf/Executeable/Multimedia, Graphics/Pixel Image Editor.png",new alias
+libresprite,application,"Buuf/Executeable/Multimedia, Graphics/Pixel Image Editor.png",new alias
+org.aseprite.Aseprite,application,"Buuf/Executeable/Multimedia, Graphics/Pixel Image Editor.png",new alias
+presentation,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Presentation Software.png,new alias
+libreoffice-impress-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Presentation Software.png,alternative (existing icon kept)
+document-preview,application,"Buuf/Executeable/Multimedia, Graphics/Preview.png",new alias
+printer-settings,application,"Buuf/Executeable/Settings and System Utilities/Printer Setup Utility. If you like Buuf, please consider donating. Icon Spam!.png",new alias
+sound-recorder,application,"Buuf/Executeable/Multimedia, Graphics/Recording App.png",new alias
+org.gnome.SoundRecorder,application,"Buuf/Executeable/Multimedia, Graphics/Recording App.png",new alias
+remmina-buuf,application,Buuf/Executeable/Remote Desktop.png,alternative (existing icon kept)
+org.remmina.Remmina-buuf,application,Buuf/Executeable/Remote Desktop.png,alternative (existing icon kept)
+rustdesk,application,Buuf/Executeable/Remote Desktop.png,new alias
+com.rustdesk.RustDesk,application,Buuf/Executeable/Remote Desktop.png,new alias
+rich-text-editor,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Rich Text Editor.png,new alias
+libreoffice-writer-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Rich Text Editor.png,alternative (existing icon kept)
+screensaver-buuf,application,Buuf/Executeable/Settings and System Utilities/Screensaver.png,alternative (existing icon kept)
+screenshot,application,Buuf/Executeable/Settings and System Utilities/Screenshot App.png,new alias
+flameshot-buuf,application,Buuf/Executeable/Settings and System Utilities/Screenshot App.png,alternative (existing icon kept)
+org.flameshot.Flameshot-buuf,application,Buuf/Executeable/Settings and System Utilities/Screenshot App.png,alternative (existing icon kept)
+spectacle-buuf,application,Buuf/Executeable/Settings and System Utilities/Screenshot App.png,alternative (existing icon kept)
+org.kde.spectacle,application,Buuf/Executeable/Settings and System Utilities/Screenshot App.png,new alias
+grim,application,Buuf/Executeable/Settings and System Utilities/Screenshot App.png,new alias
+slurp,application,Buuf/Executeable/Settings and System Utilities/Screenshot App.png,new alias
+script-editor,application,Buuf/Executeable/Script Editor.png,new alias
+file-search,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Search.png,new alias
+shared-folders,application,Buuf/Executeable/Settings and System Utilities/Shared Folders.png,new alias
+shared-music,application,Buuf/Executeable/Settings and System Utilities/Shared Music.png,new alias
+password-manager,application,"Buuf/Executeable/Settings and System Utilities/Stop bickering like spoiled little kids. I suggest you act like spoiled adults, and settle this in court..png",new alias
+keepassxc-buuf,application,"Buuf/Executeable/Settings and System Utilities/Stop bickering like spoiled little kids. I suggest you act like spoiled adults, and settle this in court..png",alternative (existing icon kept)
+org.keepassxc.KeePassXC,application,"Buuf/Executeable/Settings and System Utilities/Stop bickering like spoiled little kids. I suggest you act like spoiled adults, and settle this in court..png",new alias
+bitwarden-buuf,application,"Buuf/Executeable/Settings and System Utilities/Stop bickering like spoiled little kids. I suggest you act like spoiled adults, and settle this in court..png",alternative (existing icon kept)
+com.bitwarden.desktop,application,"Buuf/Executeable/Settings and System Utilities/Stop bickering like spoiled little kids. I suggest you act like spoiled adults, and settle this in court..png",new alias
+synaptic-buuf,application,Buuf/Executeable/Settings and System Utilities/Synaptic Package Manager.png,alternative (existing icon kept)
+package-manager,application,Buuf/Executeable/Settings and System Utilities/Synaptic Package Manager.png,new alias
+dnfdragora,application,Buuf/Executeable/Settings and System Utilities/Synaptic Package Manager.png,new alias
+sync,application,"Buuf/Executeable/Settings and System Utilities/Sync, Update derp. I'm sleepy..png",new alias
+syncthing-buuf,application,"Buuf/Executeable/Settings and System Utilities/Sync, Update derp. I'm sleepy..png",alternative (existing icon kept)
+syncthing-gtk,application,"Buuf/Executeable/Settings and System Utilities/Sync, Update derp. I'm sleepy..png",new alias
+me.kozec.syncthingtk,application,"Buuf/Executeable/Settings and System Utilities/Sync, Update derp. I'm sleepy..png",new alias
+tasks,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Task List.png,new alias
+todo,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Task List.png,new alias
+org.gnome.Todo,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Task List.png,new alias
+org.gnome.Endeavour,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Task List.png,new alias
+terminal-buuf,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,alternative (existing icon kept)
+kitty-buuf,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,alternative (existing icon kept)
+Alacritty-buuf,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,alternative (existing icon kept)
+alacritty-buuf,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,alternative (existing icon kept)
+foot-buuf,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,alternative (existing icon kept)
+wezterm,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,new alias
+org.wezfurlong.wezterm,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,new alias
+com.mitchellh.ghostty-buuf,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,alternative (existing icon kept)
+ghostty,application,Buuf/Executeable/Settings and System Utilities/Terminal.png,new alias
+text-editor-alt,application,Buuf/Extre/Bonus/Apps/Text Editor.png,new alias
+xed,application,Buuf/Extre/Bonus/Apps/Text Editor.png,new alias
+kate-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+org.kde.kate-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+kwrite-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+org.kde.kwrite-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+gedit-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+org.gnome.gedit-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+code-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+com.visualstudio.code-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+codium,application,Buuf/Extre/Bonus/Apps/Text Editor.png,new alias
+com.vscodium.codium-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+zed-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+dev.zed.Zed-buuf,application,Buuf/Extre/Bonus/Apps/Text Editor.png,alternative (existing icon kept)
+users-buuf,application,Buuf/Executeable/Settings and System Utilities/The spirit of middle-class white people is strong in you Stan..png,alternative (existing icon kept)
+user-management,application,Buuf/Executeable/Settings and System Utilities/The spirit of middle-class white people is strong in you Stan..png,new alias
+theme-builder,application,Buuf/Executeable/Theme Builder.png,new alias
+theme-settings,application,Buuf/Executeable/Settings and System Utilities/Theme Settings.png,new alias
+date-time-settings,application,Buuf/Executeable/Settings and System Utilities/Time & Date.png,new alias
+sticky-notes-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Tomboy.png,alternative (existing icon kept)
+tomboy-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Tomboy.png,alternative (existing icon kept)
+xpad-buuf,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Tomboy.png,alternative (existing icon kept)
+tv-recorder,application,Buuf/Extre/Bonus/Apps/TV Recorder.png,new alias
+obs-buuf,application,Buuf/Extre/Bonus/Apps/TV Recorder.png,alternative (existing icon kept)
+com.obsproject.Studio-buuf,application,Buuf/Extre/Bonus/Apps/TV Recorder.png,alternative (existing icon kept)
+vlc-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Video Lan Client.png",alternative (existing icon kept)
+org.videolan.VLC-buuf,application,"Buuf/Executeable/Multimedia, Graphics/Video Lan Client.png",alternative (existing icon kept)
+virtualbox-buuf,application,Buuf/Executeable/Virtualization Software...I guess.png,alternative (existing icon kept)
+org.virtualbox.VirtualBox,application,Buuf/Executeable/Virtualization Software...I guess.png,new alias
+virt-manager-buuf,application,Buuf/Executeable/Virtualization Software...I guess.png,alternative (existing icon kept)
+org.gnome.Boxes-buuf,application,Buuf/Executeable/Virtualization Software...I guess.png,alternative (existing icon kept)
+vnc,application,Buuf/Executeable/VNC type thing.png,new alias
+tigervnc,application,Buuf/Executeable/VNC type thing.png,new alias
+wallpaper-settings,application,Buuf/Executeable/Settings and System Utilities/Wallpaper Settings.png,new alias
+waypaper,application,Buuf/Executeable/Settings and System Utilities/Wallpaper Settings.png,new alias
+swww,application,Buuf/Executeable/Settings and System Utilities/Wallpaper Settings.png,new alias
+web-development,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Web Development Suite.png,new alias
+webstorm,application,Buuf/Executeable/Boring Apps (Accessories & Office)/Web Development Suite.png,new alias
+window-manager-buuf,application,Buuf/Executeable/Settings and System Utilities/Window Manager.png,alternative (existing icon kept)
+niri,application,Buuf/Executeable/Settings and System Utilities/Window Manager.png,new alias
+umbriel,application,Buuf/Executeable/Settings and System Utilities/Window Manager.png,new alias
+desktop-robot,application,Buuf Deuce/Delicateware/Desktop Robot.png,new alias
+firefox-alt,application,Buuf Deuce/Delicateware/Firefox 3.png,new alias
+photo-library,application,Buuf Deuce/Delicateware/iPhoto.png,new alias
+messages,application,Buuf Deuce/Delicateware/Messages.png,new alias
+chat-angry,application,Buuf Deuce/Delicateware/Pissed Chat Bubble.png,new alias
+twitter,application,Buuf Deuce/Swag/The Basement/Extra Software/Twitterific.png,new alias
+twitterific,application,Buuf Deuce/Swag/The Basement/Extra Software/Twitterific.png,new alias
+com.mojang.Minecraft,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+minecraft-launcher,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+prismlauncher,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+org.prismlauncher.PrismLauncher,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+org.polymc.PolyMC,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+multimc,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+terraria,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+steam_icon_105600,steam game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+valheim,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+steam_icon_892970,steam game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+vintagestory,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+vintage-story,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+the-forest,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+sons-of-the-forest,game,Buuf/Papers/Scriptures/Tree Script.png,new alias
+bomberman,game,Buuf/Papers/Scriptures/Bomb Script.png,new alias
+openbomberman,game,Buuf/Papers/Scriptures/Bomb Script.png,new alias
+bombsquad,game,Buuf/Papers/Scriptures/Bomb Script.png,new alias
+doom-buuf,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,alternative (existing icon kept)
+doom2,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+gzdoom-buuf,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,alternative (existing icon kept)
+org.zdoom.GZDoom-buuf,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,alternative (existing icon kept)
+quake,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+dark-souls,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+dark-souls-iii,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+steam_icon_374320,steam game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+elden-ring,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+steam_icon_1245620,steam game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+diablo,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+diablo-iv,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+dead-cells,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+steam_icon_588650,steam game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+hades,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+steam_icon_1145360,steam game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+hades-ii,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+steam_icon_1145350,steam game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+the-binding-of-isaac,game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+steam_icon_113200,steam game,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+darkest-dungeon,game,Buuf/Papers/Scriptures/Fire Script.png,new alias
+risk-of-rain-2,game,Buuf/Papers/Scriptures/Fire Script.png,new alias
+steam_icon_632360,steam game,Buuf/Papers/Scriptures/Fire Script.png,new alias
+firewatch,game,Buuf/Papers/Scriptures/Fire Script.png,new alias
+steam_icon_383870,steam game,Buuf/Papers/Scriptures/Fire Script.png,new alias
+phasmophobia,game,Buuf/Papers/Scriptures/Unholy Scripture.png,new alias
+steam_icon_739630,steam game,Buuf/Papers/Scriptures/Unholy Scripture.png,new alias
+dead-by-daylight,game,Buuf/Papers/Scriptures/Unholy Scripture.png,new alias
+steam_icon_381210,steam game,Buuf/Papers/Scriptures/Unholy Scripture.png,new alias
+factorio,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+steam_icon_427520,steam game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+satisfactory,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+steam_icon_526870,steam game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+portal,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+steam_icon_400,steam game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+portal-2,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+steam_icon_620,steam game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+machinarium,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+stray,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+steam_icon_1332010,steam game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+the-talos-principle,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+the-talos-principle-2,game,Buuf/Papers/Scriptures/Automator Script.png,new alias
+cities-skylines,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+steam_icon_255710,steam game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+cities-skylines-ii,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+steam_icon_949230,steam game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+simcity,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+townscaper,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+steam_icon_1291340,steam game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+foundation,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+banished,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+steam_icon_242920,steam game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+manor-lords,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+steam_icon_1363080,steam game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+the-sims-4,game,Buuf/Papers/Scriptures/Blueprints.png,new alias
+raft,game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+steam_icon_648800,steam game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+sea-of-thieves,game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+steam_icon_1172620,steam game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+dredge,game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+steam_icon_1562430,steam game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+world-of-warships,game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+skull-and-bones,game,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+subnautica,game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+steam_icon_264710,steam game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+subnautica-below-zero,game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+steam_icon_848450,steam game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+dave-the-diver,game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+steam_icon_1868140,steam game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+feeding-frenzy,game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+fishdom,game,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+euro-truck-simulator-2,game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+steam_icon_227300,steam game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+american-truck-simulator,game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+steam_icon_270880,steam game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+snowrunner,game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+steam_icon_1465360,steam game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+mudrunner,game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+steam_icon_675010,steam game,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+civilization-vi,game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+steam_icon_289070,steam game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+civilization-vii,game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+kerbal-space-program,game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+steam_icon_220200,steam game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+no-mans-sky,game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+steam_icon_275850,steam game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+stellaris,game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+steam_icon_281990,steam game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+elite-dangerous,game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+steam_icon_359320,steam game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+spore,game,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+deep-rock-galactic,game,"Buuf/Papers/Scriptures/Canibus is useless. Not weed, the rapper..png",new alias
+steam_icon_548430,steam game,"Buuf/Papers/Scriptures/Canibus is useless. Not weed, the rapper..png",new alias
+bread-and-fred,game,"Buuf/Papers/Scriptures/If she looks eighteen, don't press the issue..png",new alias
+i-am-bread,game,"Buuf/Papers/Scriptures/If she looks eighteen, don't press the issue..png",new alias
+stardew-valley,game,Buuf/Papers/Scriptures/Applescript.png,new alias
+steam_icon_413150,steam game,Buuf/Papers/Scriptures/Applescript.png,new alias
+harvest-moon,game,Buuf/Papers/Scriptures/Applescript.png,new alias
+story-of-seasons,game,Buuf/Papers/Scriptures/Applescript.png,new alias
+farm-together,game,Buuf/Papers/Scriptures/Applescript.png,new alias
+coffee-talk,game,Buuf/Papers/Scriptures/Late night script. I don't know why you'd be drinking milk at this hour but hey..png,new alias
+steam_icon_914800,steam game,Buuf/Papers/Scriptures/Late night script. I don't know why you'd be drinking milk at this hour but hey..png,new alias
+coffee-talk-episode-2,game,Buuf/Papers/Scriptures/Late night script. I don't know why you'd be drinking milk at this hour but hey..png,new alias
+outer-wilds,game,"Buuf/Papers/Scriptures/Rappers going broke, trying to keep up with me..png",new alias
+steam_icon_753640,steam game,"Buuf/Papers/Scriptures/Rappers going broke, trying to keep up with me..png",new alias
+time-spinner,game,"Buuf/Papers/Scriptures/Rappers going broke, trying to keep up with me..png",new alias
+osu,game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+osu-lazer,game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+beat-saber,game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+steam_icon_620980,steam game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+a-dance-of-fire-and-ice,game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+steam_icon_977950,steam game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+melatonin,game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+steam_icon_1585220,steam game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+stepmania,game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+clone-hero,game,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+brain-age,game,Buuf/Papers/Scriptures/I always think fast..png,new alias
+human-resource-machine,game,Buuf/Papers/Scriptures/I always think fast..png,new alias
+uncharted,game,Buuf/Papers/Scriptures/Safari Script.png,new alias
+tomb-raider,game,Buuf/Papers/Scriptures/Safari Script.png,new alias
+sea-of-stars,game,Buuf/Papers/Scriptures/Safari Script.png,new alias
+a-short-hike,game,Buuf/Papers/Scriptures/Safari Script.png,new alias
+steam_icon_1055540,steam game,Buuf/Papers/Scriptures/Safari Script.png,new alias
+the-escapists,game,Buuf/Papers/Scriptures/Secure Script.png,new alias
+steam_icon_298630,steam game,Buuf/Papers/Scriptures/Secure Script.png,new alias
+escape-simulator,game,Buuf/Papers/Scriptures/Secure Script.png,new alias
+steam_icon_1435790,steam game,Buuf/Papers/Scriptures/Secure Script.png,new alias
+the-room,game,Buuf/Papers/Scriptures/Secure Script.png,new alias
+steam_icon_288160,steam game,Buuf/Papers/Scriptures/Secure Script.png,new alias
+monopoly,game,Buuf/Papers/Scriptures/Retro Godfather.png,new alias
+cookie-clicker,game,Buuf/Papers/Scriptures/Retro Godfather.png,new alias
+steam_icon_1454400,steam game,Buuf/Papers/Scriptures/Retro Godfather.png,new alias
+game-dev-tycoon,game,Buuf/Papers/Scriptures/Retro Godfather.png,new alias
+steam_icon_239820,steam game,Buuf/Papers/Scriptures/Retro Godfather.png,new alias
+capitalism-ii,game,Buuf/Papers/Scriptures/Retro Godfather.png,new alias
+scrap-mechanic,game,Buuf/Papers/Scriptures/Amazing!.png,new alias
+steam_icon_387990,steam game,Buuf/Papers/Scriptures/Amazing!.png,new alias
+automation,game,Buuf/Papers/Scriptures/Amazing!.png,new alias
+shapez,game,Buuf/Papers/Scriptures/Amazing!.png,new alias
+steam_icon_1318690,steam game,Buuf/Papers/Scriptures/Amazing!.png,new alias
+shapez-2,game,Buuf/Papers/Scriptures/Amazing!.png,new alias
+eastshade,game,Buuf/Papers/Scriptures/They say the last thing you do before you die is crap your pants..png,new alias
+steam_icon_715560,steam game,Buuf/Papers/Scriptures/They say the last thing you do before you die is crap your pants..png,new alias
+dorfromantik,game,Buuf/Papers/Scriptures/They say the last thing you do before you die is crap your pants..png,new alias
+steam_icon_1455840,steam game,Buuf/Papers/Scriptures/They say the last thing you do before you die is crap your pants..png,new alias
+viewfinder,game,Buuf/Papers/Scriptures/You are not omniscient..png,new alias
+steam_icon_1382070,steam game,Buuf/Papers/Scriptures/You are not omniscient..png,new alias
+umurangi-generation,game,Buuf/Papers/Scriptures/You are not omniscient..png,new alias
+pokemon-snap,game,Buuf/Papers/Scriptures/You are not omniscient..png,new alias
+zelda-ocarina-of-time,game,Buuf Deuce/Swag/The Basement/Extra Software/That tree from Ocarina of Time.png,new alias
+the-legend-of-zelda,game,Buuf Deuce/Swag/The Basement/Extra Software/That tree from Ocarina of Time.png,new alias
+ship-of-harkinian,game,Buuf Deuce/Swag/The Basement/Extra Software/That tree from Ocarina of Time.png,new alias
+slime-rancher,game,Buuf/Extre/Bonus/Sucky/Demonic Alien Microbe.png,new alias
+steam_icon_433340,steam game,Buuf/Extre/Bonus/Sucky/Demonic Alien Microbe.png,new alias
+slime-rancher-2,game,Buuf/Extre/Bonus/Sucky/Demonic Alien Microbe.png,new alias
+steam_icon_1657630,steam game,Buuf/Extre/Bonus/Sucky/Demonic Alien Microbe.png,new alias
+roblox,game,Buuf Deuce/Delicateware/Monkey Suite (Anxiously Awaitin New Madvillain Material).png,new alias
+org.vinegarhq.Sober,game,Buuf Deuce/Delicateware/Monkey Suite (Anxiously Awaitin New Madvillain Material).png,new alias
+sober,game,Buuf Deuce/Delicateware/Monkey Suite (Anxiously Awaitin New Madvillain Material).png,new alias
+super-mario,game,Buuf/Extre/Bonus/Things/Conspicuously Blue Mushroom.png,new alias
+super-mario-bros,game,Buuf/Extre/Bonus/Things/Conspicuously Blue Mushroom.png,new alias
+spyro,game,Buuf Deuce/Fauna/dragon.png,new alias
+spyro-reignited-trilogy,game,Buuf Deuce/Fauna/dragon.png,new alias
+flycast,game,Buuf/Difficultware/Dreamcast Gamepad.png,new alias
+org.flycast.Flycast,game,Buuf/Difficultware/Dreamcast Gamepad.png,new alias
+mesen,game,Buuf/Difficultware/NES Controller.png,new alias
+nestopia,game,Buuf/Difficultware/NES Controller.png,new alias
+fceux,game,Buuf/Difficultware/NES Controller.png,new alias
+buuf-scroll-gear-cog,artwork,Buuf/Papers/Scriptures/Amazing!.png,new alias
+buuf-scroll-green-apple,artwork,Buuf/Papers/Scriptures/Applescript.png,new alias
+buuf-scroll-robot-automator,artwork,Buuf/Papers/Scriptures/Automator Script.png,new alias
+buuf-scroll-house-building,artwork,Buuf/Papers/Scriptures/Blueprints.png,new alias
+buuf-scroll-boat-ship,artwork,"Buuf/Papers/Scriptures/Boat Script, There is no clip that's full enough.png",new alias
+buuf-scroll-bomb-explosive,artwork,Buuf/Papers/Scriptures/Bomb Script.png,new alias
+buuf-scroll-light-bulb,artwork,Buuf/Papers/Scriptures/Bulb Script.png,new alias
+buuf-scroll-documents-papers,artwork,Buuf/Papers/Scriptures/Can't Wait.png,new alias
+buuf-scroll-red-rock,artwork,"Buuf/Papers/Scriptures/Canibus is useless. Not weed, the rapper..png",new alias
+buuf-scroll-clipboard-checklist,artwork,Buuf/Papers/Scriptures/Clipboard Script.png,new alias
+buuf-scroll-wrench-tool,artwork,Buuf/Papers/Scriptures/Config Script.png,new alias
+buuf-scroll-terminal-console,artwork,"Buuf/Papers/Scriptures/Crossover, whatever. Mainstream, no!.png",new alias
+buuf-scroll-download-green,artwork,Buuf/Papers/Scriptures/Download Script.png,new alias
+buuf-scroll-fire-flame,artwork,Buuf/Papers/Scriptures/Fire Script.png,new alias
+buuf-scroll-yellow-fish,artwork,Buuf/Papers/Scriptures/Fishizipt.png,new alias
+buuf-scroll-stack-folders,artwork,Buuf/Papers/Scriptures/Folder Actions.png,new alias
+buuf-scroll-gimp-wilber,artwork,Buuf/Papers/Scriptures/Gimp Script.png,new alias
+buuf-scroll-pointer-cursor,artwork,Buuf/Papers/Scriptures/Girl! I ain't friendly!.png,new alias
+buuf-scroll-brain-thought,artwork,Buuf/Papers/Scriptures/I always think fast..png,new alias
+buuf-scroll-green-truck,artwork,Buuf/Papers/Scriptures/I can't fold I need gold. I re-up and reload. Product must be sold to you..png,new alias
+buuf-scroll-earth-globe,artwork,Buuf/Papers/Scriptures/I did not come here to go home.png,new alias
+buuf-scroll-skull-skeleton,artwork,Buuf/Papers/Scriptures/I'm like a Russian mobster drinking distilled vodka..png,new alias
+buuf-scroll-bread-toast,artwork,"Buuf/Papers/Scriptures/If she looks eighteen, don't press the issue..png",new alias
+buuf-scroll-red-mug,artwork,Buuf/Papers/Scriptures/Late night script. I don't know why you'd be drinking milk at this hour but hey..png,new alias
+buuf-scroll-envelope-mail,artwork,Buuf/Papers/Scriptures/Mail Script.png,new alias
+buuf-scroll-film-reel,artwork,Buuf/Papers/Scriptures/Movie Script.png,new alias
+buuf-scroll-green-plug,artwork,Buuf/Papers/Scriptures/Plug Script..png,new alias
+buuf-scroll-printer,artwork,Buuf/Papers/Scriptures/Printer Script...or Pript.png,new alias
+buuf-scroll-address-book,artwork,Buuf/Papers/Scriptures/Rable!.png,new alias
+buuf-scroll-clock-time,artwork,"Buuf/Papers/Scriptures/Rappers going broke, trying to keep up with me..png",new alias
+buuf-scroll-money-cash,artwork,Buuf/Papers/Scriptures/Retro Godfather.png,new alias
+buuf-scroll-compass-navigation,artwork,Buuf/Papers/Scriptures/Safari Script.png,new alias
+buuf-scroll-open-scroll,artwork,Buuf/Papers/Scriptures/Scripture.png,new alias
+buuf-scroll-key-lock,artwork,Buuf/Papers/Scriptures/Secure Script.png,new alias
+buuf-scroll-music-notes,artwork,"Buuf/Papers/Scriptures/Seek your heart, you know this to be true..png",new alias
+buuf-scroll-ipod-music,artwork,"Buuf/Papers/Scriptures/So many aunties, we could have a auntie team....png",new alias
+buuf-scroll-sync-arrows,artwork,Buuf/Papers/Scriptures/Sync Script.png,new alias
+buuf-scroll-magnifier-search,artwork,Buuf/Papers/Scriptures/The Japaneese have an unsettling sense of humor..png,new alias
+buuf-scroll-landscape-painting,artwork,Buuf/Papers/Scriptures/They say the last thing you do before you die is crap your pants..png,new alias
+buuf-scroll-green-tree,artwork,Buuf/Papers/Scriptures/Tree Script.png,new alias
+buuf-scroll-ghost-spooky,artwork,Buuf/Papers/Scriptures/Unholy Scripture.png,new alias
+buuf-scroll-keyboard,artwork,"Buuf/Papers/Scriptures/Whoa, whoa. A fat, sarcastic Star Trek fan. You must be a devil with the ladies..png",new alias
+buuf-scroll-camera,artwork,Buuf/Papers/Scriptures/You are not omniscient..png,new alias
+buuf-scroll-padlock,artwork,Buuf/Papers/Scriptures/You can't spell obseqious without I.O.U..png,new alias
+buuf-scroll-newspaper-charts,artwork,Buuf/Papers/Scriptures/You'll bet your sweet bippy I did!.png,new alias

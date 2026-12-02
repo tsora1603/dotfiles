@@ -1,0 +1,59 @@
+# Window rules (order matters).
+
+# Window rules.
+[[window_rule]]
+blur = true
+blur_optimized = true
+
+[[window_rule]]
+match.is_floating = true
+blur_optimized = false
+
+[[window_rule]]
+match.app_id = '(^|[.])[Ll][Uu][Cc][Ii][Oo][Ll][Ee]$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = 'dev.noctalia.UmbrielSharePicker'
+default_floating = true
+
+[[window_rule]]
+match.app_id = 'firefox$'
+match.title = '^Picture-in-Picture$'
+default_floating = true
+
+[[window_rule]]
+match.app_id = '[Zz][Ee][Nn]'
+blur = true
+blur_optimized = false
+
+[[window_rule]]
+match.app_id = '[Vv][Ee][Ss][Kk][Tt][Oo][Pp]'
+blur = true
+blur_optimized = true
+default_output = 'HDMI-A-2'
+
+[[window_rule]]
+match.is_alone = true
+default_maximize = true
+
+[[window_rule]]
+match.app_id = 'Zoom'
+match.title = "zoom_linux_float_video_window"
+default_floating_size_px = { width = 296, height = 194 }
+default_position = { x = 1, y = 1, anchor = "top_right" }
+default_pinned = true
+default_floating = true
+
+[[window_rule]]
+match.app_id = 'Zoom'
+match.title = "as_toolbar"
+default_floating_size_px = { width = 854, height = 86 }
+default_position = { x = 0, y = -16, anchor = "bottom" }
+default_pinned = true
+default_floating = true
+
+# Noctalia settings: replacement for the usual floating settings rule.
+[[window_rule]]
+match.app_id = '^dev[.]noctalia[.]Noctalia$'
+default_floating = true
