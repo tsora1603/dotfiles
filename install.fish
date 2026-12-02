@@ -225,8 +225,21 @@ end
 # The existing Fish config expects the GCR socket.
 run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
 
+# Back up an existing unmanaged Fish configuration before Stow deployment.
+set -l fish_config "$HOME/.config/fish/config.fish"
+if test -f "$fish_config"; and not test -L "$fish_config"
+    set -l timestamp (date +%Y%m%d-%H%M%S)
+    set -l fish_backup "$fish_config.backup.$timestamp"
+    # Never overwrite an earlier backup.
+    if test -e "$fish_backup"; or test -L "$fish_backup"
+        echo "Backup already exists at $fish_backup; refusing to overwrite it." >&2
+        exit 1
+    end
+    run mv -- "$fish_config" "$fish_backup"
+end
+
 # Deploy the repository as a single Stow package. Never adopt or overwrite
-# existing configuration files automatically. Stop on conflicts.
+# existing configuration files automatically. Stop on remaining conflicts.
 set -l stow_args --dir="$dotfiles" --target="$HOME" \
     --ignore='(^|/)install(-noninteractive)?\.fish$' \
     --ignore='^system$'
