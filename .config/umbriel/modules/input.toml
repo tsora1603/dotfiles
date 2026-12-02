@@ -2,7 +2,7 @@
 
 [input.keyboard]
 layout = "us"
-variant = "altgr-intl"
+variant = "intl"
 numlock_toggle = true
 
 [input.touchpad]
