@@ -69,15 +69,28 @@ set -l desktop \
     google-noto-color-emoji-fonts
 
 set -l gaming \
-    steam prismlauncher mangohud mangohud.i686 gamemode \
+    steam mangohud mangohud.i686 gamemode \
     mesa-vulkan-drivers mesa-vulkan-drivers.i686 \
-    mesa-dri-drivers mesa-dri-drivers.i686 \
-    java-21-openjdk java-17-openjdk
+    mesa-dri-drivers mesa-dri-drivers.i686
 
+# Prefer native packages for these apps when available in enabled repositories.
+# Existing installations (RPM or Flatpak) are retained, not migrated.
+set -l native_preferred \
+    vesktop:dev.vencord.Vesktop \
+    gnome-text-editor:org.gnome.TextEditor \
+    baobab:org.gnome.baobab
+
+# Official or better-supported Flatpak builds for these applications.
 set -l flatpaks \
+    dev.eden_emu.eden \
+    md.obsidian.Obsidian \
+    org.prismlauncher.PrismLauncher \
     app.zen_browser.zen \
-    dev.vencord.Vesktop \
-    md.obsidian.Obsidian
+    org.vinegarhq.Sober \
+    com.bitwarden.desktop
+
+# GPU Screen Recorder requires a system Flatpak for AMD/Intel monitor capture.
+set -l recorder com.dec05eba.gpu_screen_recorder
 
 # Base tools
 run sudo -n dnf install -y $essentials
@@ -117,6 +130,9 @@ end
 run sudo -n dnf install -y $desktop
 run sudo -n dnf install -y $gaming
 
+# Prism Launcher is installed via Flatpak and manages its own Java runtimes.
+# No host Java packages or Adoptium repository are needed for Minecraft.
+
 # Native VSCodium (keeps access to host tooling and Git).
 if not rpm -q codium >/dev/null 2>&1
     if not test -f /etc/yum.repos.d/vscodium.repo
@@ -134,25 +150,75 @@ if not rpm -q codium >/dev/null 2>&1
     run sudo -n dnf install -y codium
 end
 
-# User Flatpaks; avoid duplicates of system Flatpaks or native RPMs.
+# Flathub (user apps). Keep repository signature verification enabled.
 run flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-for app in $flatpaks
-    set -l native_app
-    switch $app
-        case app.zen_browser.zen
-            set native_app zen-browser
-        case dev.vencord.Vesktop
-            set native_app vesktop
-        case md.obsidian.Obsidian
-            set native_app obsidian
+
+# Native first only for explicitly selected, comparable builds. Check the
+# actual Fedora/Terra repositories before attempting an RPM installation.
+for entry in $native_preferred
+    set -l parts (string split -m 1 : -- "$entry")
+    set -l pkg $parts[1]
+    set -l app $parts[2]
+    if rpm -q "$pkg" >/dev/null 2>&1; or flatpak info "$app" >/dev/null 2>&1
+        continue
     end
+    set -l available (dnf -q repoquery --available --queryformat '%{name}' "$pkg")
+    or begin
+        echo "Failed to query repositories for $pkg" >&2
+        exit 1
+    end
+    if contains -- "$pkg" $available
+        run sudo -n dnf install -y "$pkg"
+    else
+        echo "$pkg unavailable as RPM; using Flathub instead."
+        run flatpak install --user -y --noninteractive flathub "$app"
+    end
+end
+
+# Keep existing installations and avoid creating duplicates where known.
+for app in $flatpaks
     if flatpak info "$app" >/dev/null 2>&1
         continue
     end
-    if test -n "$native_app"; and rpm -q "$native_app" >/dev/null 2>&1
+    set -l native_app
+    switch $app
+        case dev.eden_emu.eden
+            set native_app eden-emulator eden
+        case md.obsidian.Obsidian
+            set native_app obsidian
+        case org.prismlauncher.PrismLauncher
+            set native_app prismlauncher
+        case app.zen_browser.zen
+            set native_app zen-browser
+        case com.bitwarden.desktop
+            set native_app bitwarden bitwarden-desktop
+    end
+    set -l existing 0
+    for pkg in $native_app
+        if rpm -q "$pkg" >/dev/null 2>&1
+            set existing 1
+            break
+        end
+    end
+    if test $existing -eq 1
+        echo "Keeping existing native installation for $app."
+        if test "$app" = org.prismlauncher.PrismLauncher
+            echo 'Native Prism may require separately installed Java runtimes.'
+        end
         continue
     end
     run flatpak install --user -y --noninteractive flathub "$app"
+end
+
+# Install GPU Screen Recorder system-wide for AMD/Intel monitor capture.
+# Never remove an existing user installation or its data automatically.
+if not flatpak info --system "$recorder" >/dev/null 2>&1
+    if flatpak info --user "$recorder" >/dev/null 2>&1
+        echo 'GPU Screen Recorder already exists as a user Flatpak.'
+        echo 'Installing system version for monitor capture; remove the user copy manually if desired.'
+    end
+    run sudo -n flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+    run sudo -n flatpak install --system -y --noninteractive flathub "$recorder"
 end
 
 # The existing Fish config expects the GCR socket.
