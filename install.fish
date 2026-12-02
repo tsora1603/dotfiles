@@ -2,6 +2,7 @@
 # Fedora 45+ / Umbriel / Noctalia
 # Run as your normal user: fish install.fish
 # Installs applications, deploys dotfiles and greetd config, and restores MesloLGS Nerd Font.
+# Noninteractive after initial sudo authentication; stops on errors or conflicts.
 
 function run
     echo "+ $argv"
@@ -33,6 +34,25 @@ if not test -d "$dotfiles/.config"
 end
 cd "$dotfiles"; or exit 1
 
+# Authenticate once; refresh the sudo timestamp while the installer runs.
+# All subsequent sudo commands use -n so they fail instead of prompting.
+echo 'Authenticating for system installation...'
+sudo -v; or exit 1
+
+fish --no-config -c '
+    while kill -0 $argv[1] 2>/dev/null
+        sudo -n -v; or exit 1
+        sleep 60
+    end
+' $fish_pid </dev/null >/dev/null 2>&1 &
+set -g installer_sudo_keepalive $last_pid
+
+function stop_sudo_keepalive --on-event fish_exit
+    if set -q installer_sudo_keepalive[1]
+        kill $installer_sudo_keepalive 2>/dev/null
+    end
+end
+
 # Keep the package lists here so they are easy to edit.
 set -l essentials \
     fish git stow openssh-clients curl wget2 unzip zip rsync \
@@ -45,7 +65,7 @@ set -l desktop \
     xdg-desktop-portal xdg-desktop-portal-gtk \
     wl-clipboard grim slurp brightnessctl playerctl \
     gvfs gvfs-fuse gvfs-smb gcr gnome-keyring \
-    polkit-gnome xorg-x11-server-Xwayland \
+    polkit xorg-x11-server-Xwayland \
     google-noto-color-emoji-fonts
 
 set -l gaming \
@@ -60,12 +80,12 @@ set -l flatpaks \
     md.obsidian.Obsidian
 
 # Base tools
-run sudo dnf install -y $essentials
+run sudo -n dnf install -y $essentials
 
 # RPM Fusion (native Steam)
 for repo in free nonfree
     if not rpm -q rpmfusion-$repo-release >/dev/null 2>&1
-        run sudo dnf install -y "https://mirrors.rpmfusion.org/$repo/fedora/rpmfusion-$repo-release-$fedora.noarch.rpm"
+        run sudo -n dnf install -y "https://mirrors.rpmfusion.org/$repo/fedora/rpmfusion-$repo-release-$fedora.noarch.rpm"
     end
 end
 
@@ -73,17 +93,17 @@ end
 # Bootstrap using the repository's published signing key, not --nogpgcheck.
 if not rpm -q terra-release >/dev/null 2>&1
     set -l terra "https://repos.fyralabs.com/terra$fedora"
-    run sudo dnf install --repofrompath "terra,$terra" \
+    run sudo -n dnf install -y --repofrompath "terra,$terra" \
         --setopt="terra.gpgkey=$terra/key.asc" \
         --setopt=terra.gpgcheck=1 terra-release
 end
 
 # Retain already-installed variants rather than replace them with nightlies.
 if not type -q umbriel
-    run sudo dnf install -y umbriel-nightly
+    run sudo -n dnf install -y umbriel-nightly
 end
 if not type -q luciole
-    run sudo dnf install -y luciole-nightly
+    run sudo -n dnf install -y luciole-nightly
 end
 if rpm -q noctalia-git >/dev/null 2>&1
     set -l filtered
@@ -94,8 +114,8 @@ if rpm -q noctalia-git >/dev/null 2>&1
     end
     set desktop $filtered
 end
-run sudo dnf install -y $desktop
-run sudo dnf install -y $gaming
+run sudo -n dnf install -y $desktop
+run sudo -n dnf install -y $gaming
 
 # Native VSCodium (keeps access to host tooling and Git).
 if not rpm -q codium >/dev/null 2>&1
@@ -108,10 +128,10 @@ if not rpm -q codium >/dev/null 2>&1
             'gpgcheck=1' \
             'repo_gpgcheck=1' \
             'gpgkey=https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg' \
-            'metadata_expire=1h' | sudo tee /etc/yum.repos.d/vscodium.repo >/dev/null
+            'metadata_expire=1h' | sudo -n tee /etc/yum.repos.d/vscodium.repo >/dev/null
         or exit 1
     end
-    run sudo dnf install -y codium
+    run sudo -n dnf install -y codium
 end
 
 # User Flatpaks; avoid duplicates of system Flatpaks or native RPMs.
@@ -132,16 +152,16 @@ for app in $flatpaks
     if test -n "$native_app"; and rpm -q "$native_app" >/dev/null 2>&1
         continue
     end
-    run flatpak install --user -y flathub "$app"
+    run flatpak install --user -y --noninteractive flathub "$app"
 end
 
 # The existing Fish config expects the GCR socket.
-run systemctl --user enable --now gcr-ssh-agent.socket
+run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
 
 # Deploy the repository as a single Stow package. Never adopt or overwrite
 # existing configuration files automatically. Stop on conflicts.
 set -l stow_args --dir="$dotfiles" --target="$HOME" \
-    --ignore='(^|/)install\.fish$' \
+    --ignore='(^|/)install(-noninteractive)?\.fish$' \
     --ignore='^system$'
 
 echo 'Checking Stow deployment for conflicts...'
@@ -186,15 +206,15 @@ end
 set -l greetd_config "$dotfiles/system/etc/greetd/config.toml"
 if test -f "$greetd_config"
     echo 'Deploying greetd / tuigreet configuration...'
-    run sudo install -d -o root -g root -m 0755 /etc/greetd
-    if not sudo cmp -s "$greetd_config" /etc/greetd/config.toml; or sudo test -L /etc/greetd/config.toml
-        run sudo install --backup=numbered -o root -g root -m 0644 \
+    run sudo -n install -d -o root -g root -m 0755 /etc/greetd
+    if not sudo -n cmp -s "$greetd_config" /etc/greetd/config.toml; or sudo -n test -L /etc/greetd/config.toml
+        run sudo -n install --backup=numbered -o root -g root -m 0644 \
             "$greetd_config" /etc/greetd/config.toml
     else
-        run sudo chown root:root /etc/greetd/config.toml
-        run sudo chmod 0644 /etc/greetd/config.toml
+        run sudo -n chown root:root /etc/greetd/config.toml
+        run sudo -n chmod 0644 /etc/greetd/config.toml
     end
-    run sudo restorecon /etc/greetd/config.toml
+    run sudo -n restorecon /etc/greetd/config.toml
 
     # Do not replace another display manager or restart the current session.
     set -l active_dm (systemctl show -p Id --value display-manager.service 2>/dev/null)
@@ -202,8 +222,8 @@ if test -f "$greetd_config"
         echo "Another display manager is configured ($active_dm). Leaving it unchanged."
         echo 'Disable it manually before enabling greetd.service.'
     else
-        run sudo systemctl enable greetd.service
-        run sudo systemctl set-default graphical.target
+        run sudo -n systemctl enable greetd.service
+        run sudo -n systemctl set-default graphical.target
         echo 'greetd is enabled for the next boot; it has not been restarted.'
     end
 else
