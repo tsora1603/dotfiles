@@ -162,7 +162,8 @@ for entry in $native_preferred
     if rpm -q "$pkg" >/dev/null 2>&1; or flatpak info "$app" >/dev/null 2>&1
         continue
     end
-    set -l available (dnf -q repoquery --available --queryformat '%{name}' "$pkg")
+    # Use the same privileged DNF cache as installation and accept key-import prompts.
+    set -l available (sudo -n dnf --assumeyes -q repoquery --available --queryformat '%{name}' "$pkg")
     or begin
         echo "Failed to query repositories for $pkg" >&2
         exit 1
