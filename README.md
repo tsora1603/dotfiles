@@ -1,8 +1,7 @@
 # dotfiles
 
-My **FUN** stack: **F**edora + **U**mbriel + **N**octalia. Umbriel is the
-compositor, Noctalia the shell, with Ghostty and fish for the terminal. A fish script
-script takes a fresh Fedora Everything install and turns it into this.
+My **FUN** stack: **F**edora + **U**mbriel + **N**octalia. A fish script
+script takes care of all user configs, icon themes, fonts and wallpapers
 
 ## Setting up a new machine
 
