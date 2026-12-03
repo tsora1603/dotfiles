@@ -10,7 +10,7 @@
 #   CACHYOS_IN_VM=1    allow the CachyOS kernel stage inside a VM
 #
 # Options:
-#   --system           only re-apply system config (greetd) from the repo
+#   --system           only re-apply greetd and dconf settings from the repo
 
 # ---------------------------------------------------------------- helpers ---
 
@@ -154,6 +154,25 @@ function deploy_greetd --argument-names dotfiles
     end
 end
 
+# ----------------------------------------------------------- dconf setup ---
+# GTK 4 apps and the desktop portal take the icon theme, cursor and fonts from
+# dconf (gsettings), not from settings.ini, and dconf is not a dotfile.
+# Save it on a configured machine with:
+#   dconf dump /org/gnome/desktop/interface/ > ~/.dotfiles/system/dconf/interface.ini
+function apply_dconf --argument-names dotfiles
+    set -l dump "$dotfiles/system/dconf/interface.ini"
+    if not test -f "$dump"
+        echo "No saved dconf settings at $dump; skipping."
+        return 0
+    end
+    if not command -q dconf
+        echo 'dconf is not installed; skipping desktop interface settings.'
+        return 0
+    end
+    echo 'Applying desktop interface settings (icon theme, cursor, fonts)...'
+    run dconf load /org/gnome/desktop/interface/ <"$dump"
+end
+
 # ---------------------------------------------------------- preconditions ---
 
 test (id -u) -ne 0; or die 'Run this as your normal user, not with sudo.'
@@ -193,6 +212,7 @@ end
 # after editing it in the repository, without reinstalling anything.
 if contains -- --system $argv
     deploy_greetd $dotfiles
+    apply_dconf $dotfiles
     exit
 end
 
@@ -410,7 +430,10 @@ end
 
 # Deploy the repository as a single Stow package. Never adopt or overwrite
 # existing configuration files automatically. Stop on remaining conflicts.
-set -l stow_args --dir="$dotfiles" --target="$HOME" \
+# --no-folding links individual files, never whole directories: otherwise a
+# missing ~/.local/state/noctalia (etc.) would become a link into the repo and
+# apps would write their runtime state and caches straight into your dotfiles.
+set -l stow_args --dir="$dotfiles" --target="$HOME" --no-folding \
     --ignore='(^|/)install(-noninteractive)?\.fish$' \
     --ignore='^system$'
 
@@ -424,6 +447,7 @@ if not stow --simulate $stow_args .
     die 'Stow reported conflicts; nothing was deployed.'
 end
 run stow --verbose $stow_args .
+apply_dconf $dotfiles
 
 # ------------------------------------------------------------------- font ---
 # Restore the exact family used by Ghostty. Update (not force-rebuild) the

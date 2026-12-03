@@ -7,3 +7,7 @@ icon-theme.cache
 
 # File manager metadata
 .directory
+
+.local/state/noctalia/*
+!.local/state/noctalia/settings.toml
+!.local/state/noctalia/.setup-complete
