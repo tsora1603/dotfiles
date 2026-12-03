@@ -4,6 +4,12 @@
 # Installs applications, deploys dotfiles and greetd config, restores MesloLGS,
 # and installs a compatible CachyOS kernel alongside Fedora when appropriate.
 # Noninteractive after initial sudo authentication; stops on errors or conflicts.
+#
+# Environment overrides:
+#   CACHYOS_KERNEL=0   skip the CachyOS kernel stage entirely
+#   CACHYOS_IN_VM=1    allow the CachyOS kernel stage inside a VM
+
+# ---------------------------------------------------------------- helpers ---
 
 function run
     echo "+ $argv"
@@ -13,26 +19,40 @@ function run
     end
 end
 
-if test (id -u) -eq 0
-    echo 'Run this as your normal user, not with sudo.' >&2
-    exit 1
-end
-if not test -f /etc/fedora-release; or not type -q dnf
-    echo 'This installer requires regular Fedora with DNF.' >&2
-    exit 1
-end
-set -l fedora (rpm -E %fedora)
-if not string match -qr '^[0-9]+$' -- $fedora; or test $fedora -lt 45
-    echo 'This installer targets Fedora 45 or newer.' >&2
+function die
+    echo $argv >&2
     exit 1
 end
 
+# True if ANY of the given RPMs is installed.
+function any_rpm_installed
+    for pkg in $argv
+        rpm -q --quiet $pkg; and return 0
+    end
+    return 1
+end
+
+# True if the Flatpak ref is installed (safe before flatpak itself exists).
+function flatpak_installed
+    type -q flatpak; and flatpak info $argv >/dev/null 2>&1
+end
+
+# ---------------------------------------------------------- preconditions ---
+
+test (id -u) -ne 0; or die 'Run this as your normal user, not with sudo.'
+if not test -f /etc/fedora-release; or not type -q dnf
+    die 'This installer requires regular Fedora with DNF.'
+end
+set -l fedora (rpm -E %fedora)
+if not string match -qr '^[0-9]+$' -- $fedora; or test $fedora -lt 45
+    die 'This installer targets Fedora 45 or newer.'
+end
+set -l arch (uname -m)
+
 # Locate the repository even when launched from another working directory.
 set -l dotfiles (dirname (realpath (status filename)))
-if not test -d "$dotfiles/.config"
-    echo "Expected a .config directory in $dotfiles; keep install.fish at the repository root." >&2
-    exit 1
-end
+test -d "$dotfiles/.config"
+or die "Expected a .config directory in $dotfiles; keep install.fish at the repository root."
 cd "$dotfiles"; or exit 1
 
 # Authenticate once; refresh the sudo timestamp while the installer runs.
@@ -49,12 +69,12 @@ fish --no-config -c '
 set -g installer_sudo_keepalive $last_pid
 
 function stop_sudo_keepalive --on-event fish_exit
-    if set -q installer_sudo_keepalive[1]
-        kill $installer_sudo_keepalive 2>/dev/null
-    end
+    set -q installer_sudo_keepalive[1]; and kill $installer_sudo_keepalive 2>/dev/null
 end
 
+# ---------------------------------------------------------- package lists ---
 # Keep the package lists here so they are easy to edit.
+
 set -l essentials \
     fish git stow openssh-clients curl wget2 unzip zip rsync \
     eza fastfetch btop jq ripgrep fd-find fzf \
@@ -62,15 +82,16 @@ set -l essentials \
 
 set -l desktop \
     noctalia ghostty qt5ct qt6ct greetd tuigreet \
-    pipewire pipewire.i686 pipewire-pulseaudio pipewire-alsa wireplumber pavucontrol \
+    pipewire pipewire-pulseaudio pipewire-alsa wireplumber pavucontrol \
     xdg-desktop-portal xdg-desktop-portal-gtk \
     wl-clipboard grim slurp brightnessctl playerctl \
     gvfs gvfs-fuse gvfs-smb gcr gnome-keyring \
     polkit xorg-x11-server-Xwayland \
     google-noto-color-emoji-fonts
 
+# Steam and the 32-bit (multilib) packages only exist on x86_64.
 set -l gaming \
-    steam mangohud mangohud.i686 gamemode \
+    steam mangohud mangohud.i686 gamemode pipewire.i686 \
     mesa-vulkan-drivers mesa-vulkan-drivers.i686 \
     mesa-dri-drivers mesa-dri-drivers.i686
 
@@ -93,49 +114,31 @@ set -l flatpaks \
 # GPU Screen Recorder requires a system Flatpak for AMD/Intel monitor capture.
 set -l recorder com.dec05eba.gpu_screen_recorder
 
-# Base tools
-run sudo -n dnf install -y $essentials
+# ----------------------------------------------------------- repositories ---
+# All repositories are configured first so every RPM can be installed in a
+# single DNF transaction (one metadata load, one dependency solve).
 
-# RPM Fusion (native Steam)
+# RPM Fusion (native Steam). Both release packages in one transaction.
+set -l rpmfusion
 for repo in free nonfree
-    if not rpm -q rpmfusion-$repo-release >/dev/null 2>&1
-        run sudo -n dnf install -y "https://mirrors.rpmfusion.org/$repo/fedora/rpmfusion-$repo-release-$fedora.noarch.rpm"
-    end
+    rpm -q --quiet rpmfusion-$repo-release
+    or set -a rpmfusion "https://mirrors.rpmfusion.org/$repo/fedora/rpmfusion-$repo-release-$fedora.noarch.rpm"
 end
+set -q rpmfusion[1]; and run sudo -n dnf install -y $rpmfusion
 
 # Terra (Umbriel and Luciole nightly packages)
 # Bootstrap using the repository's published signing key, not --nogpgcheck.
-if not rpm -q terra-release >/dev/null 2>&1
+if not rpm -q --quiet terra-release
     set -l terra "https://repos.fyralabs.com/terra$fedora"
     run sudo -n dnf install -y --repofrompath "terra,$terra" \
         --setopt="terra.gpgkey=$terra/key.asc" \
         --setopt=terra.gpgcheck=1 terra-release
 end
 
-# Retain already-installed variants rather than replace them with nightlies.
-if not type -q umbriel
-    run sudo -n dnf install -y umbriel-nightly
-end
-if not type -q luciole
-    run sudo -n dnf install -y luciole-nightly
-end
-if rpm -q noctalia-git >/dev/null 2>&1
-    set -l filtered
-    for pkg in $desktop
-        if test "$pkg" != noctalia
-            set -a filtered $pkg
-        end
-    end
-    set desktop $filtered
-end
-run sudo -n dnf install -y $desktop
-run sudo -n dnf install -y $gaming
-
-# Prism Launcher is installed via Flatpak and manages its own Java runtimes.
-# No host Java packages or Adoptium repository are needed for Minecraft.
-
 # Native VSCodium (keeps access to host tooling and Git).
-if not rpm -q codium >/dev/null 2>&1
+set -l want_codium 0
+if not rpm -q --quiet codium
+    set want_codium 1
     if not test -f /etc/yum.repos.d/vscodium.repo
         printf '%s\n' \
             '[gitlab.com_paulcarroty_vscodium_repo]' \
@@ -146,42 +149,73 @@ if not rpm -q codium >/dev/null 2>&1
             'repo_gpgcheck=1' \
             'gpgkey=https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg' \
             'metadata_expire=1h' | sudo -n tee /etc/yum.repos.d/vscodium.repo >/dev/null
-        or exit 1
+        or die 'Could not write /etc/yum.repos.d/vscodium.repo'
     end
-    run sudo -n dnf install -y codium
 end
+
+# ---------------------------------------------- native-vs-Flatpak choices ---
+# One repoquery for all candidates instead of one DNF run per package.
+
+set -l flatpak_apps     # user Flatpaks still to install
+set -l native_rpms      # native-preferred RPMs that are available
+set -l query_pkgs
+set -l query_apps
+for entry in $native_preferred
+    set -l parts (string split -m 1 : -- $entry)
+    if rpm -q --quiet $parts[1]; or flatpak_installed $parts[2]
+        continue
+    end
+    set -a query_pkgs $parts[1]
+    set -a query_apps $parts[2]
+end
+if set -q query_pkgs[1]
+    # Privileged so it shares DNF's cache; -y accepts repo key imports.
+    # DNF5's --queryformat does not append a newline, so add one explicitly.
+    set -l available (sudo -n dnf -y -q repoquery --available --queryformat '%{name}\n' $query_pkgs)
+    or die 'Failed to query repositories for native-preferred packages.'
+    for i in (seq (count $query_pkgs))
+        if contains -- $query_pkgs[$i] $available
+            set -a native_rpms $query_pkgs[$i]
+        else
+            echo "$query_pkgs[$i] unavailable as RPM; using Flathub instead."
+            set -a flatpak_apps $query_apps[$i]
+        end
+    end
+end
+
+# ----------------------------------------------------- single RPM install ---
+
+# Retain an existing noctalia-git rather than conflict with it.
+if rpm -q --quiet noctalia-git
+    set desktop (string match -v -- noctalia $desktop)
+end
+
+set -l packages $essentials $desktop $native_rpms
+if test "$arch" = x86_64
+    set -a packages $gaming
+    # Tools used by the CachyOS stage; usually preinstalled, cheap to ensure.
+    test "$CACHYOS_KERNEL" != 0; and set -a packages dnf5-plugins grubby mokutil
+else
+    echo "Skipping Steam and 32-bit packages on $arch."
+end
+# Retain already-installed variants rather than replace them with nightlies.
+type -q umbriel; or set -a packages umbriel-nightly
+type -q luciole; or set -a packages luciole-nightly
+test $want_codium -eq 1; and set -a packages codium
+
+run sudo -n dnf install -y $packages
+
+# Prism Launcher is installed via Flatpak and manages its own Java runtimes.
+# No host Java packages or Adoptium repository are needed for Minecraft.
+
+# --------------------------------------------------------------- Flatpaks ---
 
 # Flathub (user apps). Keep repository signature verification enabled.
 run flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
-# Native first only for explicitly selected, comparable builds. Check the
-# actual Fedora/Terra repositories before attempting an RPM installation.
-for entry in $native_preferred
-    set -l parts (string split -m 1 : -- "$entry")
-    set -l pkg $parts[1]
-    set -l app $parts[2]
-    if rpm -q "$pkg" >/dev/null 2>&1; or flatpak info "$app" >/dev/null 2>&1
-        continue
-    end
-    # Use the same privileged DNF cache as installation and accept key-import prompts.
-    set -l available (sudo -n dnf --assumeyes -q repoquery --available --queryformat '%{name}' "$pkg")
-    or begin
-        echo "Failed to query repositories for $pkg" >&2
-        exit 1
-    end
-    if contains -- "$pkg" $available
-        run sudo -n dnf install -y "$pkg"
-    else
-        echo "$pkg unavailable as RPM; using Flathub instead."
-        run flatpak install --user -y --noninteractive flathub "$app"
-    end
-end
-
 # Keep existing installations and avoid creating duplicates where known.
 for app in $flatpaks
-    if flatpak info "$app" >/dev/null 2>&1
-        continue
-    end
+    flatpak_installed $app; and continue
     set -l native_app
     switch $app
         case dev.eden_emu.eden
@@ -195,46 +229,44 @@ for app in $flatpaks
         case com.bitwarden.desktop
             set native_app bitwarden bitwarden-desktop
     end
-    set -l existing 0
-    for pkg in $native_app
-        if rpm -q "$pkg" >/dev/null 2>&1
-            set existing 1
-            break
-        end
-    end
-    if test $existing -eq 1
+    if any_rpm_installed $native_app
         echo "Keeping existing native installation for $app."
-        if test "$app" = org.prismlauncher.PrismLauncher
-            echo 'Native Prism may require separately installed Java runtimes.'
-        end
+        test $app = org.prismlauncher.PrismLauncher
+        and echo 'Native Prism may require separately installed Java runtimes.'
         continue
     end
-    run flatpak install --user -y --noninteractive flathub "$app"
+    set -a flatpak_apps $app
 end
+
+# One Flatpak transaction for every missing user app (shared runtimes are
+# resolved and downloaded once).
+set -q flatpak_apps[1]; and run flatpak install --user --noninteractive flathub $flatpak_apps
 
 # Install GPU Screen Recorder system-wide for AMD/Intel monitor capture.
 # Never remove an existing user installation or its data automatically.
-if not flatpak info --system "$recorder" >/dev/null 2>&1
-    if flatpak info --user "$recorder" >/dev/null 2>&1
+if not flatpak_installed --system $recorder
+    if flatpak_installed --user $recorder
         echo 'GPU Screen Recorder already exists as a user Flatpak.'
         echo 'Installing system version for monitor capture; remove the user copy manually if desired.'
     end
     run sudo -n flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    run sudo -n flatpak install --system -y --noninteractive flathub "$recorder"
+    run sudo -n flatpak install --system --noninteractive flathub $recorder
 end
+
+# --------------------------------------------------------------- dotfiles ---
 
 # The existing Fish config expects the GCR socket.
 run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
 
-# Back up an existing unmanaged Fish configuration before Stow deployment.
+# Back up an unmanaged Fish configuration only if the repository provides a
+# replacement for it; otherwise it would simply be lost.
 set -l fish_config "$HOME/.config/fish/config.fish"
-if test -f "$fish_config"; and not test -L "$fish_config"
-    set -l timestamp (date +%Y%m%d-%H%M%S)
-    set -l fish_backup "$fish_config.backup.$timestamp"
+set -l fish_backup
+if test -e "$dotfiles/.config/fish/config.fish"; and test -f "$fish_config"; and not test -L "$fish_config"
+    set fish_backup "$fish_config.backup."(date +%Y%m%d-%H%M%S)
     # Never overwrite an earlier backup.
     if test -e "$fish_backup"; or test -L "$fish_backup"
-        echo "Backup already exists at $fish_backup; refusing to overwrite it." >&2
-        exit 1
+        die "Backup already exists at $fish_backup; refusing to overwrite it."
     end
     run mv -- "$fish_config" "$fish_backup"
 end
@@ -246,49 +278,57 @@ set -l stow_args --dir="$dotfiles" --target="$HOME" \
     --ignore='^system$'
 
 echo 'Checking Stow deployment for conflicts...'
-run stow --simulate --verbose $stow_args .
+if not stow --simulate $stow_args .
+    # Put the user's config back so a failed run leaves the shell untouched.
+    if set -q fish_backup[1]
+        mv -- "$fish_backup" "$fish_config"
+        and echo "Restored $fish_config from backup."
+    end
+    die 'Stow reported conflicts; nothing was deployed.'
+end
 run stow --verbose $stow_args .
 
-# Restore the exact family used by Ghostty. First refresh the font cache so
-# fonts supplied by the dotfiles are detected before downloading anything.
-run fc-cache -f
-if not fc-list : family | string match -qr '(^|,)MesloLGS Nerd Font(,|$)'
+# ------------------------------------------------------------------- font ---
+# Restore the exact family used by Ghostty. Update (not force-rebuild) the
+# font cache so fonts supplied by the dotfiles are detected first.
+
+function has_meslo
+    fc-list : family | string match -qr '(^|,)MesloLGS Nerd Font(,|$)'
+end
+
+run fc-cache
+if not has_meslo
     echo 'Installing MesloLGS Nerd Font...'
     set -l font_version v3.5.1
-    set -l font_dir "$HOME/.local/share/fonts/MesloLGS"
-    if set -q XDG_DATA_HOME[1]; and test -n "$XDG_DATA_HOME"
-        set font_dir "$XDG_DATA_HOME/fonts/MesloLGS"
-    end
-    set -l tmp (mktemp -d)
-    if test -z "$tmp"; or not test -d "$tmp"
-        echo 'Could not create a temporary directory.' >&2
-        exit 1
-    end
-    if curl --fail --location --retry 3 --output "$tmp/Meslo.zip" \
-            "https://github.com/ryanoasis/nerd-fonts/releases/download/$font_version/Meslo.zip"; \
-            and unzip -j -o "$tmp/Meslo.zip" 'MesloLGSNerdFont-*.ttf' -d "$tmp"; \
-            and mkdir -p "$font_dir"; \
-            and install -m 0644 "$tmp"/MesloLGSNerdFont-*.ttf "$font_dir/"
+    set -l data_home "$HOME/.local/share"
+    test -n "$XDG_DATA_HOME"; and set data_home "$XDG_DATA_HOME"
+    set -l font_dir "$data_home/fonts/MesloLGS"
+    set -l tmp (mktemp -d); and test -d "$tmp"
+    or die 'Could not create a temporary directory.'
+    # The .tar.xz archive is ~4.5 MiB versus ~107 MiB for the .zip.
+    if curl --fail --location --retry 3 --proto '=https' --output "$tmp/Meslo.tar.xz" \
+            "https://github.com/ryanoasis/nerd-fonts/releases/download/$font_version/Meslo.tar.xz"
+        and tar -xJf "$tmp/Meslo.tar.xz" -C "$tmp" --wildcards --transform='s|.*/||' '*MesloLGSNerdFont-*.ttf'
+        and mkdir -p "$font_dir"
+        and install -m 0644 "$tmp"/MesloLGSNerdFont-*.ttf "$font_dir/"
         rm -rf -- "$tmp"
     else
         rm -rf -- "$tmp"
-        echo 'MesloLGS Nerd Font installation failed.' >&2
-        exit 1
+        die 'MesloLGS Nerd Font installation failed.'
     end
-    run fc-cache -f
-    if not fc-list : family | string match -qr '(^|,)MesloLGS Nerd Font(,|$)'
-        echo 'MesloLGS Nerd Font was not detected by Fontconfig.' >&2
-        exit 1
-    end
+    run fc-cache "$font_dir"
+    has_meslo; or die 'MesloLGS Nerd Font was not detected by Fontconfig.'
 end
 
+# ----------------------------------------------------------------- greetd ---
 # Deploy the login manager only after the user environment is ready.
 # Copy reviewed configuration as root; never stow /etc into a user-owned tree.
+
 set -l greetd_config "$dotfiles/system/etc/greetd/config.toml"
 if test -f "$greetd_config"
     echo 'Deploying greetd / tuigreet configuration...'
     run sudo -n install -d -o root -g root -m 0755 /etc/greetd
-    if not sudo -n cmp -s "$greetd_config" /etc/greetd/config.toml; or sudo -n test -L /etc/greetd/config.toml
+    if sudo -n test -L /etc/greetd/config.toml; or not sudo -n cmp -s "$greetd_config" /etc/greetd/config.toml
         run sudo -n install --backup=numbered -o root -g root -m 0644 \
             "$greetd_config" /etc/greetd/config.toml
     else
@@ -311,12 +351,13 @@ else
     echo "No saved greetd config at $greetd_config; skipping config deployment and service enablement."
 end
 
+# ---------------------------------------------------------- CachyOS kernel ---
 # Install the Fedora port of CachyOS alongside the stock Fedora kernel.
-# Default: skip VMs, containers and Secure Boot systems. Override VM skip
-# with CACHYOS_IN_VM=1; skip this entire stage with CACHYOS_KERNEL=0.
+# Default: skip VMs, containers and Secure Boot systems.
 # Keep the existing default boot entry until the new kernel is tested.
+
 function install_cachyos_kernel
-    if set -q CACHYOS_KERNEL[1]; and test "$CACHYOS_KERNEL" = 0
+    if test "$CACHYOS_KERNEL" = 0
         echo 'CachyOS kernel installation disabled.'
         return 0
     end
@@ -332,21 +373,19 @@ function install_cachyos_kernel
         echo 'Skipping CachyOS: containers share their host kernel.'
         return 0
     end
-    if systemd-detect-virt --vm --quiet
-        if not set -q CACHYOS_IN_VM[1]; or test "$CACHYOS_IN_VM" != 1
-            echo 'Skipping CachyOS in a VM (set CACHYOS_IN_VM=1 to test it).'
-            return 0
-        end
+    if systemd-detect-virt --vm --quiet; and test "$CACHYOS_IN_VM" != 1
+        echo 'Skipping CachyOS in a VM (set CACHYOS_IN_VM=1 to test it).'
+        return 0
     end
 
     # glibc reports ISA levels supported by the actual CPU and OS, including
     # virtual CPUs. Do not infer compatibility from a marketing/model name.
     set -l loader /lib64/ld-linux-x86-64.so.2
-    if not test -x "$loader"
+    if not test -x $loader
         echo 'Skipping CachyOS: x86-64 glibc loader unavailable.'
         return 0
     end
-    set -l hwcaps (env LC_ALL=C "$loader" --help)
+    set -l hwcaps (env LC_ALL=C $loader --help)
     or begin
         echo 'Skipping CachyOS: CPU compatibility check failed.'
         return 0
@@ -364,8 +403,7 @@ function install_cachyos_kernel
     # A third-party kernel may not be trusted by the Fedora Secure Boot chain.
     # Never disable Secure Boot or enroll keys automatically.
     if test -d /sys/firmware/efi
-        run sudo -n dnf install -y mokutil
-        set -l sb (sudo -n env LC_ALL=C mokutil --sb-state 2>&1)
+        set -l sb (env LC_ALL=C mokutil --sb-state 2>&1)
         or begin
             echo 'Skipping CachyOS: Secure Boot state could not be verified.'
             return 0
@@ -379,31 +417,26 @@ function install_cachyos_kernel
     # The Fedora LTO COPR can interfere with GCC-kernel AKMOD builds. Prefer
     # GCC if akmods/DKMS or a GCC CachyOS kernel is already installed.
     set -l compiler lto
-    if rpm -q akmods >/dev/null 2>&1; or rpm -q dkms >/dev/null 2>&1; or \
-            rpm -q kernel-cachyos-core >/dev/null 2>&1; or \
-            rpm -q kernel-cachyos-lts-core >/dev/null 2>&1
-        set compiler gcc
-    end
+    any_rpm_installed akmods dkms kernel-cachyos-core kernel-cachyos-lts-core
+    and set compiler gcc
+
     set -l project bieszczaders/kernel-cachyos
     set -l kernel kernel-cachyos
-    if test "$level" = v2
-        set kernel kernel-cachyos-lts
-    end
-    if test "$compiler" = lto
+    test $level = v2; and set kernel kernel-cachyos-lts
+    if test $compiler = lto
         set project bieszczaders/kernel-cachyos-lto
-        set kernel "$kernel"-lto
+        set kernel $kernel-lto
     end
-    set -l cpu (env LC_ALL=C lscpu | string match -r '^Model name:.*$' | head -n 1)
-    echo "$cpu"
+    set -l cpu (env LC_ALL=C lscpu | string match -r '^Model name:.*$')
+    set -q cpu[1]; and echo $cpu[1]
     echo "CachyOS selection: $kernel ($level, $compiler)"
 
     # Stock Fedora remains a recovery option. Do not use --allowerasing or
     # remove any existing kernels. Require an existing default boot image.
-    if not rpm -q kernel-core >/dev/null 2>&1
+    if not rpm -q --quiet kernel-core
         echo 'Skipping CachyOS: no stock Fedora kernel-core installed for recovery.'
         return 0
     end
-    run sudo -n dnf install -y dnf5-plugins grubby
     set -l old_default (sudo -n grubby --default-kernel)
     or begin
         echo 'Skipping CachyOS: could not identify the current boot entry.'
@@ -416,19 +449,19 @@ function install_cachyos_kernel
 
     # COPR enablement and GPG key imports are noninteractive; signatures
     # are still checked. A missing package/repository is a real error.
-    run sudo -n dnf -y copr enable "$project"
+    run sudo -n dnf -y copr enable $project
     # Prevent install-only cleanup from removing recovery kernels in this transaction.
-    set -l devel "$kernel"-devel-matched
+    set -l devel $kernel-devel-matched
     echo "+ sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel"
-    if not sudo -n dnf install -y --setopt=installonly_limit=0 "$kernel" "$devel"
-        sudo -n grubby --set-default="$old_default"; or echo 'WARNING: could not restore previous boot default.' >&2
-        echo 'CachyOS kernel installation failed.' >&2
-        exit 1
+    if not sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel
+        sudo -n grubby --set-default="$old_default"
+        or echo 'WARNING: could not restore previous boot default.' >&2
+        die 'CachyOS kernel installation failed.'
     end
     # Fedora kernel package hooks can change the default during installation.
     # Restore it explicitly; do not install a persistent default-switch hook.
     run sudo -n grubby --set-default="$old_default"
-    run rpm -q "$kernel" "$devel"
+    run rpm -q $kernel $devel
     echo "Installed $kernel. Previous boot default retained: $old_default"
     echo 'Select the CachyOS entry in GRUB to test it before changing the default.'
     if type -q getenforce; and test (getenforce) != Disabled
