@@ -427,8 +427,11 @@ function install_cachyos_kernel
     # never removed during this install.
     run sudo -n dnf -y copr enable $project
     set -l devel $kernel-devel-matched
-    echo "+ sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel"
-    if not sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel
+    # The CachyOS server is sometimes very slow. By default DNF gives up when
+    # a download gets under 1000 bytes/sec for 30 seconds; be more patient here.
+    set -l patient --setopt=minrate=100 --setopt=timeout=120 --setopt=retries=10
+    echo "+ sudo -n dnf install -y --setopt=installonly_limit=0 $patient $kernel $devel"
+    if not sudo -n dnf install -y --setopt=installonly_limit=0 $patient $kernel $devel
         sudo -n grubby --set-default="$old_default"
         or echo 'WARNING: could not put back the previous default kernel.' >&2
         die 'Installing the CachyOS kernel failed.'
