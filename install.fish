@@ -8,6 +8,9 @@
 # Environment overrides:
 #   CACHYOS_KERNEL=0   skip the CachyOS kernel stage entirely
 #   CACHYOS_IN_VM=1    allow the CachyOS kernel stage inside a VM
+#
+# Options:
+#   --system           only re-apply system config (greetd) from the repo
 
 # ---------------------------------------------------------------- helpers ---
 
@@ -35,6 +38,120 @@ end
 # True if the Flatpak ref is installed (safe before flatpak itself exists).
 function flatpak_installed
     type -q flatpak; and flatpak info $argv >/dev/null 2>&1
+end
+
+# ------------------------------------------------------------ greetd setup ---
+# greetd runs as root and obeys its config, so the config is COPIED into /etc
+# as a root-owned file. A symlink into ~/.dotfiles would let your user account
+# rewrite the login manager's config (e.g. autologin as root) and is usually
+# unreadable to greetd under SELinux (user_home_t).
+
+# First word of a command line, e.g. "tuigreet" from "tuigreet --time".
+function first_word
+    string split -f1 ' ' -- (string trim -- $argv[1])
+end
+
+function command_exists
+    test -n "$argv[1]"; and begin
+        test -x "$argv[1]"; or command -q $argv[1]
+    end
+end
+
+# Refuse a config that would leave greetd crash-looping on a black screen:
+# it needs a [default_session] whose command and user exist. Session commands
+# that are missing only produce warnings, since greetd can still start.
+function greetd_config_ok --argument-names file
+    set -l section
+    set -l default_cmd
+    set -l default_user greeter    # greetd's built-in default when omitted
+    set -l initial_cmd
+    for line in (string trim < $file)
+        if string match -qr '^\[.*\]$' -- $line
+            set section $line
+            continue
+        end
+        set -l kv (string match -rg '^(command|user)\s*=\s*(["\'])(.*)\2\s*(#.*)?$' -- $line)
+        or continue
+        switch "$section:$kv[1]"
+            case '[default_session]:command'
+                set default_cmd $kv[3]
+            case '[default_session]:user'
+                set default_user $kv[3]
+            case '[initial_session]:command'
+                set initial_cmd $kv[3]
+        end
+    end
+
+    if test -z "$default_cmd"
+        echo "greetd config has no [default_session] command: $file" >&2
+        return 1
+    end
+    set -l greeter (first_word $default_cmd)
+    if not command_exists $greeter
+        echo "greetd greeter command not found: $greeter" >&2
+        return 1
+    end
+    if not getent passwd $default_user >/dev/null
+        echo "greetd greeter user does not exist: $default_user (check: getent passwd greetd greeter)" >&2
+        return 1
+    end
+
+    # Warnings only: the login screen still works without these.
+    set -l session (string match -rg -- '--cmd[= ]\s*(\S+)' $default_cmd)
+    if set -q session[1]; and not command_exists $session[1]
+        echo "WARNING: tuigreet --cmd target not found: $session[1] (graphical login will fail until it exists)" >&2
+    end
+    if test -n "$initial_cmd"; and not command_exists (first_word $initial_cmd)
+        echo "WARNING: [initial_session] command not found: "(first_word $initial_cmd)" (autologin will fall back to the greeter)" >&2
+    end
+    return 0
+end
+
+function deploy_greetd --argument-names dotfiles
+    set -l src "$dotfiles/system/etc/greetd/config.toml"
+    set -l dst /etc/greetd/config.toml
+    if not test -f "$src"
+        echo "No saved greetd config at $src; skipping greetd."
+        return 0
+    end
+    if not command -q greetd
+        echo 'greetd is not installed yet; skipping greetd (run the full installer first).'
+        return 0
+    end
+    if not greetd_config_ok "$src"
+        echo 'Skipping greetd deployment and enablement; fix the config above and rerun.' >&2
+        return 0
+    end
+
+    echo 'Deploying greetd / tuigreet configuration...'
+    # Undo links left by an earlier `stow` into /etc. A folded /etc/greetd
+    # would make the copy below write into the repository itself.
+    if sudo -n test -L /etc/greetd
+        run sudo -n rm -- /etc/greetd
+    end
+    if sudo -n test -L $dst
+        run sudo -n rm -- $dst
+    end
+    run sudo -n install -d -o root -g root -m 0755 /etc/greetd
+    if not sudo -n cmp -s "$src" $dst
+        run sudo -n install --backup=numbered -o root -g root -m 0644 "$src" $dst
+    else
+        run sudo -n chown root:root $dst
+        run sudo -n chmod 0644 $dst
+    end
+    run sudo -n restorecon $dst
+
+    # Do not replace another display manager or restart the current session.
+    set -l active_dm (systemctl show -p Id --value display-manager.service 2>/dev/null)
+    if test -n "$active_dm"; and test "$active_dm" != greetd.service; and test "$active_dm" != display-manager.service
+        echo "Another display manager is configured ($active_dm). Leaving it unchanged."
+        echo 'Disable it manually before enabling greetd.service.'
+    else
+        run sudo -n systemctl enable greetd.service
+        run sudo -n systemctl set-default graphical.target
+        echo 'greetd config applied and enabled; it takes effect on the next boot.'
+        echo '(Restarting greetd from inside a graphical session ends that session.)'
+    end
 end
 
 # ---------------------------------------------------------- preconditions ---
@@ -70,6 +187,13 @@ set -g installer_sudo_keepalive $last_pid
 
 function stop_sudo_keepalive --on-event fish_exit
     set -q installer_sudo_keepalive[1]; and kill $installer_sudo_keepalive 2>/dev/null
+end
+
+# `fish install.fish --system` re-applies only the system config (greetd)
+# after editing it in the repository, without reinstalling anything.
+if contains -- --system $argv
+    deploy_greetd $dotfiles
+    exit
 end
 
 # ---------------------------------------------------------- package lists ---
@@ -335,34 +459,7 @@ end
 
 # ----------------------------------------------------------------- greetd ---
 # Deploy the login manager only after the user environment is ready.
-# Copy reviewed configuration as root; never stow /etc into a user-owned tree.
-
-set -l greetd_config "$dotfiles/system/etc/greetd/config.toml"
-if test -f "$greetd_config"
-    echo 'Deploying greetd / tuigreet configuration...'
-    run sudo -n install -d -o root -g root -m 0755 /etc/greetd
-    if sudo -n test -L /etc/greetd/config.toml; or not sudo -n cmp -s "$greetd_config" /etc/greetd/config.toml
-        run sudo -n install --backup=numbered -o root -g root -m 0644 \
-            "$greetd_config" /etc/greetd/config.toml
-    else
-        run sudo -n chown root:root /etc/greetd/config.toml
-        run sudo -n chmod 0644 /etc/greetd/config.toml
-    end
-    run sudo -n restorecon /etc/greetd/config.toml
-
-    # Do not replace another display manager or restart the current session.
-    set -l active_dm (systemctl show -p Id --value display-manager.service 2>/dev/null)
-    if test -n "$active_dm"; and test "$active_dm" != greetd.service; and test "$active_dm" != display-manager.service
-        echo "Another display manager is configured ($active_dm). Leaving it unchanged."
-        echo 'Disable it manually before enabling greetd.service.'
-    else
-        run sudo -n systemctl enable greetd.service
-        run sudo -n systemctl set-default graphical.target
-        echo 'greetd is enabled for the next boot; it has not been restarted.'
-    end
-else
-    echo "No saved greetd config at $greetd_config; skipping config deployment and service enablement."
-end
+deploy_greetd $dotfiles
 
 # ---------------------------------------------------------- CachyOS kernel ---
 # Install the Fedora port of CachyOS alongside the stock Fedora kernel.
