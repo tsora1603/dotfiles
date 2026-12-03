@@ -415,17 +415,48 @@ end
 # The existing Fish config expects the GCR socket.
 run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
 
-# Back up an unmanaged Fish configuration only if the repository provides a
-# replacement for it; otherwise it would simply be lost.
-set -l fish_config "$HOME/.config/fish/config.fish"
-set -l fish_backup
-if test -e "$dotfiles/.config/fish/config.fish"; and test -f "$fish_config"; and not test -L "$fish_config"
-    set fish_backup "$fish_config.backup."(date +%Y%m%d-%H%M%S)
-    # Never overwrite an earlier backup.
-    if test -e "$fish_backup"; or test -L "$fish_backup"
-        die "Backup already exists at $fish_backup; refusing to overwrite it."
+# Files that programs create with defaults on first run (shell config,
+# Noctalia's settings after its setup wizard). If the repository provides its
+# own version, move the generated one aside so Stow can link yours. Anything
+# not listed here still stops the run as a conflict.
+set -l replaceable \
+    .config/fish/config.fish \
+    .local/state/noctalia/settings.toml \
+    .local/state/noctalia/.setup-complete
+set -l stamp (date +%Y%m%d-%H%M%S)
+set -l moved_from
+set -l moved_to
+
+# A running Noctalia saves its in-memory settings back to settings.toml as
+# soon as the file goes away, re-creating the conflict. Stop it first; it is
+# started again by logging back in (or by your compositor's autostart).
+set -l noctalia_settings .local/state/noctalia/settings.toml
+set -l noctalia_stopped 0
+if test -e "$dotfiles/$noctalia_settings"; and test -f "$HOME/$noctalia_settings"; and not test -L "$HOME/$noctalia_settings"
+    and pgrep -u (id -u) -x noctalia >/dev/null
+    echo 'Stopping Noctalia so it cannot rewrite its settings during deployment...'
+    pkill -u (id -u) -x noctalia
+    for i in (seq 10)
+        pgrep -u (id -u) -x noctalia >/dev/null; or break
+        sleep 0.5
     end
-    run mv -- "$fish_config" "$fish_backup"
+    pgrep -u (id -u) -x noctalia >/dev/null
+    and die 'Noctalia is still running; quit it and run the installer again.'
+    set noctalia_stopped 1
+end
+
+for rel in $replaceable
+    set -l target "$HOME/$rel"
+    test -e "$dotfiles/$rel"; or continue
+    test -f "$target"; and not test -L "$target"; or continue
+    set -l backup "$target.backup.$stamp"
+    # Never overwrite an earlier backup.
+    if test -e "$backup"; or test -L "$backup"
+        die "Backup already exists at $backup; refusing to overwrite it."
+    end
+    run mv -- "$target" "$backup"
+    set -a moved_from "$target"
+    set -a moved_to "$backup"
 end
 
 # Deploy the repository as a single Stow package. Never adopt or overwrite
@@ -439,14 +470,21 @@ set -l stow_args --dir="$dotfiles" --target="$HOME" --no-folding \
 
 echo 'Checking Stow deployment for conflicts...'
 if not stow --simulate $stow_args .
-    # Put the user's config back so a failed run leaves the shell untouched.
-    if set -q fish_backup[1]
-        mv -- "$fish_backup" "$fish_config"
-        and echo "Restored $fish_config from backup."
+    # Put the moved files back so a failed run leaves everything untouched.
+    for i in (seq (count $moved_from))
+        mv -- "$moved_to[$i]" "$moved_from[$i]"
+        and echo "Restored $moved_from[$i]."
     end
     die 'Stow reported conflicts; nothing was deployed.'
 end
 run stow --verbose $stow_args .
+if set -q moved_to[1]
+    echo 'Replaced program-generated defaults with your versions; backups:'
+    printf '  %s\n' $moved_to
+end
+if test $noctalia_stopped -eq 1
+    echo 'Noctalia was stopped. Log out and back in to start it with your settings.'
+end
 apply_dconf $dotfiles
 
 # ------------------------------------------------------------------- font ---
