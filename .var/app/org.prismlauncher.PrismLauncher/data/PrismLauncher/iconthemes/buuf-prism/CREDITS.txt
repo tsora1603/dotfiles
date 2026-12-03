@@ -1,0 +1,5 @@
+Artwork: Paul Davey (Mattahan); Buuf-Nestort by Eudaimon/Nestort, contributions by OxayotlTheGreat and robson-66.
+Original theme notice: CC BY-NC-SA 2.5 for Mattahan artwork; other artwork may have separate terms. Local personal adaptation; no claim of ownership or relicensing.
+Original project: https://git.disroot.org/eudaimon/buuf-nestort
+Artist: https://www.deviantart.com/mattahan
+Prism reference: https://github.com/PrismLauncher/PrismLauncher/blob/develop/launcher/resources/multimc/multimc.qrc
