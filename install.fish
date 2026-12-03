@@ -16,7 +16,7 @@
 #
 #  HOW TO RUN IT
 #    fish install.fish                 the full setup (safe to run again)
-#    fish install.fish --system        only re-apply login screen + desktop settings
+#    fish install.fish --system        only re-apply login screen, desktop settings, Noctalia logo
 #    CACHYOS_KERNEL=0 fish install.fish    full setup, but skip the kernel
 #    CACHYOS_IN_VM=1 fish install.fish     also try the kernel inside a VM
 #
@@ -88,6 +88,10 @@ set -l screen_recorder com.dec05eba.gpu_screen_recorder
 set -l replaceable_files \
     .config/fish/config.fish \
     .local/state/noctalia/.setup-complete
+
+# Image to use as Noctalia's own logo (in the bar's window title, etc.),
+# as a path inside this folder. Leave it empty ('') to keep Noctalia's logo.
+set -l noctalia_logo .local/share/icons/buuf-nestort/apps/noctalia.png
 
 # Version of the MesloLGS Nerd Font to download if it's missing.
 set -l font_version v3.5.1
@@ -275,6 +279,48 @@ function apply_desktop_settings --argument-names dotfiles
     run dconf load /org/gnome/desktop/interface/ <"$saved"
 end
 
+# --- Noctalia logo ------------------------------------------------------------
+# Noctalia shows its own logo from a fixed file instead of your icon theme.
+# This replaces that file with your image, and adds a DNF hook that puts your
+# image back after every Noctalia update (updates restore the original).
+# Undo: sudo mv /usr/share/noctalia/assets/noctalia.svg.orig /usr/share/noctalia/assets/noctalia.svg
+#       sudo rm /etc/dnf/libdnf5-plugins/actions.d/noctalia-logo.actions
+function apply_noctalia_logo --argument-names dotfiles logo
+    test -n "$logo"; or return 0
+    set -l src "$dotfiles/$logo"
+    set -l asset /usr/share/noctalia/assets/noctalia.svg
+    set -l copy /usr/local/share/noctalia/logo.png
+    if not test -e "$src"
+        echo "Noctalia logo image not found at $src; skipping."
+        return 0
+    end
+    if not test -e $asset
+        echo 'Noctalia is not installed yet; skipping its logo.'
+        return 0
+    end
+    echo 'Setting your Noctalia logo...'
+
+    # A copy owned by the administrator, so the update hook never has to read
+    # anything from your home folder.
+    run sudo -n install -D -o root -g root -m 0644 (realpath "$src") $copy
+
+    # Keep Noctalia's original logo once, so it can be put back.
+    if not test -e $asset.orig
+        run sudo -n cp -p $asset $asset.orig
+    end
+    run sudo -n install -o root -g root -m 0644 $copy $asset
+
+    # The hook: after DNF installs or updates noctalia (or noctalia-git),
+    # copy your logo over the original again.
+    rpm -q --quiet libdnf5-plugin-actions; or run sudo -n dnf install -y libdnf5-plugin-actions
+    printf '%s\n' \
+        '# Put the custom Noctalia logo back after updates (added by install.fish).' \
+        "post_transaction:noctalia:in::/usr/bin/install -m 0644 $copy $asset" \
+        "post_transaction:noctalia-git:in::/usr/bin/install -m 0644 $copy $asset" \
+        | sudo -n tee /etc/dnf/libdnf5-plugins/actions.d/noctalia-logo.actions >/dev/null
+    or die 'Could not add the DNF hook for the Noctalia logo.'
+end
+
 # --- Font ---------------------------------------------------------------------
 function has_meslo_font
     fc-list : family | string match -qr '(^|,)MesloLGS Nerd Font(,|$)'
@@ -447,6 +493,7 @@ end
 if contains -- --system $argv
     setup_login_screen $dotfiles
     apply_desktop_settings $dotfiles
+    apply_noctalia_logo $dotfiles $noctalia_logo
     exit
 end
 
@@ -598,6 +645,19 @@ step 5 'Linking your config files'
 # programs read your config straight from here. Edit the file here, and every
 # program sees the change.
 
+# Stow refuses links in this folder that point to a full path like
+# /home/you/... (they would break on another machine or user name).
+# Find them first and explain how to fix them.
+set -l absolute_links (find "$dotfiles" \( -path "$dotfiles/.git" -o -path "$dotfiles/system" \) -prune \
+    -o -type l -lname '/*' -print)
+if set -q absolute_links[1]
+    echo 'These links in your dotfiles point to a full path, which Stow cannot use:' >&2
+    printf '  %s\n' $absolute_links >&2
+    echo 'Recreate each one with a short target from inside its folder, e.g.:' >&2
+    echo '  cd FOLDER; rm NAME; ln -s other-file.png NAME' >&2
+    die 'Nothing was changed. Fix the links above and run again.'
+end
+
 # Programs that already ran may have created their own default files.
 # Back those up (as NAME.backup.DATE-TIME) so your versions can be linked.
 set -l stamp (date +%Y%m%d-%H%M%S)
@@ -657,6 +717,9 @@ step 6 'Desktop settings and shell'
 
 # Icon theme, cursor and fonts.
 apply_desktop_settings $dotfiles
+
+# Your image as Noctalia's own logo (see "YOUR SETTINGS").
+apply_noctalia_logo $dotfiles $noctalia_logo
 
 # The SSH key agent your fish config uses.
 run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
