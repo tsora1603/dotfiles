@@ -89,6 +89,12 @@ set -l replaceable_files \
     .config/fish/config.fish \
     .local/state/noctalia/.setup-complete
 
+# Folders linked AS A WHOLE into this repo, instead of file by file.
+# Anything you save into them (e.g. a new wallpaper) lands straight in the
+# repo, ready to commit.  Format:  folder-in-your-home:folder-in-this-repo
+set -l linked_folders \
+    Pictures/Wallpapers:wallpapers
+
 # Image to use as Noctalia's own logo (in the bar's window title, etc.),
 # as a path inside this folder. Leave it empty ('') to keep Noctalia's logo.
 set -l noctalia_logo .local/share/icons/buuf-nestort/apps/noctalia.png
@@ -685,6 +691,12 @@ end
 set -l stow_args --dir="$dotfiles" --target="$HOME" --no-folding \
     --ignore='(^|/)install(-noninteractive)?\.fish$' \
     --ignore='^system$'
+# The "linked folders" (see YOUR SETTINGS) are linked whole further below,
+# so Stow skips them.
+for entry in $linked_folders
+    set -l repo_folder (string split -m 1 : -- $entry)[2]
+    set -a stow_args --ignore="^"(string escape --style=regex -- $repo_folder)"\$"
+end
 
 # Try it first without changing anything. If any of your existing files
 # would be in the way, stop and put back the backups from above.
@@ -700,6 +712,30 @@ run stow --verbose $stow_args .
 if set -q moved_to[1]
     echo 'Replaced default files with your versions. Backups:'
     printf '  %s\n' $moved_to
+end
+
+# Link the "linked folders" as a whole (see YOUR SETTINGS).
+for entry in $linked_folders
+    set -l parts (string split -m 1 : -- $entry)
+    set -l target "$HOME/$parts[1]"      # e.g. ~/Pictures/Wallpapers
+    set -l source "$dotfiles/$parts[2]"  # e.g. ~/.dotfiles/wallpapers
+    test -d "$source"; or continue       # not in the repo (yet): nothing to do
+    if test -L "$target"
+        if test (realpath "$target") = (realpath "$source")
+            continue                     # already linked correctly
+        end
+        die "$target is a link to somewhere else. Remove it and run again."
+    end
+    if test -d "$target"
+        # An empty folder (e.g. created by the system) can simply go.
+        # A folder with files in it is never deleted.
+        rmdir -- "$target" 2>/dev/null
+        or die "$target already has files in it. Move them into $source, delete the empty folder, and run again."
+    else if test -e "$target"
+        die "$target exists but is not a folder. Move it away and run again."
+    end
+    run mkdir -p (dirname "$target")
+    run ln -s "$source" "$target"
 end
 
 # Flatpak apps run in a sandbox that can't see this folder, so the links
