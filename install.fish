@@ -205,6 +205,19 @@ test $want_codium -eq 1; and set -a packages codium
 
 run sudo -n dnf install -y $packages
 
+# Flatpak's /etc/profile.d script only adds its export directories to
+# XDG_DATA_DIRS at login. Add them for this run too, so a freshly installed
+# Flatpak doesn't warn on every command and the apps are found immediately.
+# (Quoted so an unset variable gives "" instead of making string read stdin.)
+set -l data_dirs (string split : -- "$XDG_DATA_DIRS" | string match -v '')
+set -q data_dirs[1]; or set data_dirs /usr/local/share /usr/share
+set -l flatpak_user_share "$HOME/.local/share/flatpak/exports/share"
+test -n "$XDG_DATA_HOME"; and set flatpak_user_share "$XDG_DATA_HOME/flatpak/exports/share"
+for dir in /var/lib/flatpak/exports/share $flatpak_user_share
+    contains -- $dir $data_dirs; or set data_dirs $dir $data_dirs
+end
+set -gx XDG_DATA_DIRS (string join : -- $data_dirs)
+
 # Prism Launcher is installed via Flatpak and manages its own Java runtimes.
 # No host Java packages or Adoptium repository are needed for Minecraft.
 
@@ -240,7 +253,7 @@ end
 
 # One Flatpak transaction for every missing user app (shared runtimes are
 # resolved and downloaded once).
-set -q flatpak_apps[1]; and run flatpak install --user --noninteractive flathub $flatpak_apps
+set -q flatpak_apps[1]; and run flatpak install --user -y flathub $flatpak_apps
 
 # Install GPU Screen Recorder system-wide for AMD/Intel monitor capture.
 # Never remove an existing user installation or its data automatically.
@@ -250,7 +263,7 @@ if not flatpak_installed --system $recorder
         echo 'Installing system version for monitor capture; remove the user copy manually if desired.'
     end
     run sudo -n flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    run sudo -n flatpak install --system --noninteractive flathub $recorder
+    run sudo -n flatpak install --system -y flathub $recorder
 end
 
 # --------------------------------------------------------------- dotfiles ---
