@@ -639,6 +639,14 @@ if set -q moved_to[1]
     printf '  %s\n' $moved_to
 end
 
+# Flatpak apps run in a sandbox that can't see this folder, so the links
+# made for them under ~/.var/app would point to nothing. Give every Flatpak
+# app that has files in .var/app here READ-ONLY access to this folder.
+for app_folder in $dotfiles/.var/app/*/
+    set -l app (basename $app_folder)
+    run flatpak override --user --filesystem="$dotfiles:ro" $app
+end
+
 # Note: Noctalia's shared settings are in .config/noctalia/config.toml here.
 # Changes made in Noctalia's Settings window stay on that machine only
 # (~/.local/state/noctalia/settings.toml, not part of this folder).
