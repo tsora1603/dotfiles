@@ -1,69 +1,167 @@
 #!/usr/bin/env fish
-# Fedora 45+ / Umbriel / Noctalia
-# Run as your normal user: fish install.fish
-# Installs applications, deploys dotfiles and greetd config, restores MesloLGS,
-# and installs a compatible CachyOS kernel alongside Fedora when appropriate.
-# Noninteractive after initial sudo authentication; stops on errors or conflicts.
+# ============================================================================
+#  install.fish: sets up a fresh Fedora machine the way I like it
+# ============================================================================
 #
-# Environment overrides:
-#   CACHYOS_KERNEL=0   skip the CachyOS kernel stage entirely
-#   CACHYOS_IN_VM=1    allow the CachyOS kernel stage inside a VM
+#  WHAT IT DOES, IN ORDER
+#    1. Checks the computer and asks for your password once
+#    2. Adds extra software sources (RPM Fusion, Terra, VSCodium)
+#    3. Installs system apps with DNF
+#    4. Installs Flatpak apps from Flathub
+#    5. Links your config files from this folder into your home folder (Stow)
+#    6. Applies desktop settings and makes fish your shell
+#    7. Installs the MesloLGS Nerd Font if it's missing
+#    8. Sets up the login screen (greetd + tuigreet)
+#    9. Installs the CachyOS kernel next to Fedora's (real hardware only)
 #
-# Options:
-#   --system           only re-apply greetd and dconf settings from the repo
+#  HOW TO RUN IT
+#    fish install.fish                 the full setup (safe to run again)
+#    fish install.fish --system        only re-apply login screen + desktop settings
+#    CACHYOS_KERNEL=0 fish install.fish    full setup, but skip the kernel
+#    CACHYOS_IN_VM=1 fish install.fish     also try the kernel inside a VM
+#
+#  SAFETY
+#    - Run it as yourself, not with sudo. It asks for your password once.
+#    - It stops at the first error and says what went wrong.
+#    - It never overwrites your files without making a backup first.
+#    - It never removes your current kernel or changes what boots by default.
+#
+#  Lines starting with # are notes for humans; the computer ignores them.
+# ============================================================================
 
-# ---------------------------------------------------------------- helpers ---
 
+# ============================================================================
+#  YOUR SETTINGS: edit these lists to change what gets installed
+#  (one name per line; every line except the last ends with a backslash \ )
+# ============================================================================
+
+# Basic command-line tools.
+set -l essentials \
+    fish git stow openssh-clients curl wget2 unzip zip rsync \
+    eza fastfetch btop jq ripgrep fd-find fzf \
+    lm_sensors smartmontools flatpak fontconfig
+
+# The desktop: shell, terminal, login screen, sound, screenshots, etc.
+set -l desktop \
+    noctalia ghostty qt5ct qt6ct greetd tuigreet \
+    pipewire pipewire-pulseaudio pipewire-alsa wireplumber pavucontrol \
+    xdg-desktop-portal xdg-desktop-portal-gtk \
+    wl-clipboard grim slurp brightnessctl playerctl \
+    gvfs gvfs-fuse gvfs-smb gcr gnome-keyring \
+    polkit xorg-x11-server-Xwayland \
+    google-noto-color-emoji-fonts
+
+# Gaming. Only installed on normal 64-bit PCs (x86_64).
+# Names ending in .i686 are the 32-bit versions many games still need.
+set -l gaming \
+    steam mangohud mangohud.i686 gamemode pipewire.i686 \
+    mesa-vulkan-drivers mesa-vulkan-drivers.i686 \
+    mesa-dri-drivers mesa-dri-drivers.i686
+
+# Apps to install as normal system packages if possible, otherwise as a Flatpak.
+# Format:  system-package-name:flatpak-id
+set -l prefer_system_package \
+    vesktop:dev.vencord.Vesktop \
+    gnome-text-editor:org.gnome.TextEditor \
+    baobab:org.gnome.baobab
+
+# Apps to install from Flathub.
+# Format:  flatpak-id:system-package-names-to-look-for
+# If one of the system packages after the colon is already installed, the
+# Flatpak is skipped so you don't end up with the app twice. (Commas between
+# several names; nothing after the colon means "no system version exists".)
+set -l flatpaks \
+    dev.eden_emu.eden:eden-emulator,eden \
+    md.obsidian.Obsidian:obsidian \
+    org.prismlauncher.PrismLauncher:prismlauncher \
+    app.zen_browser.zen:zen-browser \
+    org.vinegarhq.Sober: \
+    com.bitwarden.desktop:bitwarden,bitwarden-desktop
+
+# GPU Screen Recorder is installed for all users, because that's the only way
+# it can record the screen on AMD/Intel graphics.
+set -l screen_recorder com.dec05eba.gpu_screen_recorder
+
+# Files that programs create on their first run (with default contents).
+# If this folder has its own version, the program's one is backed up and
+# replaced. Any OTHER existing file stops the script instead.
+set -l replaceable_files \
+    .config/fish/config.fish \
+    .local/state/noctalia/.setup-complete
+
+# Version of the MesloLGS Nerd Font to download if it's missing.
+set -l font_version v3.5.1
+
+
+# ============================================================================
+#  BEHIND THE SCENES: small helper tools used by the steps below.
+#  You normally never need to change anything from here on.
+# ============================================================================
+
+# Show a big heading for each step, so you can see where the script is.
+function step --argument-names number title
+    set_color --bold blue
+    echo
+    echo "==> Step $number/9: $title"
+    set_color normal
+end
+
+# Run a command, show it on screen, and stop everything if it fails.
 function run
     echo "+ $argv"
     command $argv; or begin
+        set_color red
         echo "Failed: $argv" >&2
+        set_color normal
         exit 1
     end
 end
 
+# Stop the script with an error message.
 function die
+    set_color red
     echo $argv >&2
+    set_color normal
     exit 1
 end
 
-# True if ANY of the given RPMs is installed.
-function any_rpm_installed
+# Is at least one of these system packages installed?
+function any_package_installed
     for pkg in $argv
         rpm -q --quiet $pkg; and return 0
     end
     return 1
 end
 
-# True if the Flatpak ref is installed (safe before flatpak itself exists).
+# Is this Flatpak app installed? (Works even before Flatpak itself exists.)
 function flatpak_installed
     type -q flatpak; and flatpak info $argv >/dev/null 2>&1
 end
 
-# ------------------------------------------------------------ greetd setup ---
-# greetd runs as root and obeys its config, so the config is COPIED into /etc
-# as a root-owned file. A symlink into ~/.dotfiles would let your user account
-# rewrite the login manager's config (e.g. autologin as root) and is usually
-# unreadable to greetd under SELinux (user_home_t).
-
-# First word of a command line, e.g. "tuigreet" from "tuigreet --time".
-function first_word
-    string split -f1 ' ' -- (string trim -- $argv[1])
-end
-
+# Does this program exist on the computer?
 function command_exists
     test -n "$argv[1]"; and begin
         test -x "$argv[1]"; or command -q $argv[1]
     end
 end
 
-# Refuse a config that would leave greetd crash-looping on a black screen:
-# it needs a [default_session] whose command and user exist. Session commands
-# that are missing only produce warnings, since greetd can still start.
+# The first word of a command, e.g. "tuigreet" from "tuigreet --time".
+function first_word
+    string split -f1 ' ' -- (string trim -- $argv[1])
+end
+
+# --- Login screen (greetd) --------------------------------------------------
+# The login screen runs as the administrator (root), so its config is COPIED
+# into /etc and owned by root. A link into your home folder would let any
+# program running as you change how the computer logs in, and SELinux usually
+# blocks it from being read anyway.
+
+# Check the login screen config before using it, so a mistake can't leave
+# you with a black screen at boot.
 function greetd_config_ok --argument-names file
     set -l section
     set -l default_cmd
-    set -l default_user greeter    # greetd's built-in default when omitted
+    set -l default_user greeter    # greetd's own default if no user is given
     set -l initial_cmd
     for line in (string trim < $file)
         if string match -qr '^\[.*\]$' -- $line
@@ -82,120 +180,257 @@ function greetd_config_ok --argument-names file
         end
     end
 
+    # Problems that WOULD break the login screen: refuse to continue.
     if test -z "$default_cmd"
-        echo "greetd config has no [default_session] command: $file" >&2
+        echo "The login screen config has no [default_session] command: $file" >&2
         return 1
     end
     set -l greeter (first_word $default_cmd)
     if not command_exists $greeter
-        echo "greetd greeter command not found: $greeter" >&2
+        echo "The login screen program doesn't exist: $greeter" >&2
         return 1
     end
     if not getent passwd $default_user >/dev/null
-        echo "greetd greeter user does not exist: $default_user (check: getent passwd greetd greeter)" >&2
+        echo "The login screen user doesn't exist: $default_user (check: getent passwd greetd greeter)" >&2
         return 1
     end
 
-    # Warnings only: the login screen still works without these.
+    # Problems that only affect logging in: just warn.
     set -l session (string match -rg -- '--cmd[= ]\s*(\S+)' $default_cmd)
     if set -q session[1]; and not command_exists $session[1]
-        echo "WARNING: tuigreet --cmd target not found: $session[1] (graphical login will fail until it exists)" >&2
+        echo "WARNING: the desktop started after login doesn't exist yet: $session[1]" >&2
     end
     if test -n "$initial_cmd"; and not command_exists (first_word $initial_cmd)
-        echo "WARNING: [initial_session] command not found: "(first_word $initial_cmd)" (autologin will fall back to the greeter)" >&2
+        echo "WARNING: the automatic-login command doesn't exist: "(first_word $initial_cmd)" (you'll get the normal login screen instead)" >&2
     end
     return 0
 end
 
-function deploy_greetd --argument-names dotfiles
+# Copy the login screen config into place and turn the login screen on.
+function setup_login_screen --argument-names dotfiles
     set -l src "$dotfiles/system/etc/greetd/config.toml"
     set -l dst /etc/greetd/config.toml
     if not test -f "$src"
-        echo "No saved greetd config at $src; skipping greetd."
+        echo "No login screen config saved at $src; skipping."
         return 0
     end
     if not command -q greetd
-        echo 'greetd is not installed yet; skipping greetd (run the full installer first).'
+        echo 'greetd is not installed yet; skipping (run the full setup first).'
         return 0
     end
     if not greetd_config_ok "$src"
-        echo 'Skipping greetd deployment and enablement; fix the config above and rerun.' >&2
+        echo 'Skipping the login screen; fix the problem above and run again.' >&2
         return 0
     end
 
-    echo 'Deploying greetd / tuigreet configuration...'
-    # Undo links left by an earlier `stow` into /etc. A folded /etc/greetd
-    # would make the copy below write into the repository itself.
+    # Remove links left over from linking /etc with Stow by hand; otherwise
+    # the copy below would write into this folder instead of /etc.
     if sudo -n test -L /etc/greetd
         run sudo -n rm -- /etc/greetd
     end
     if sudo -n test -L $dst
         run sudo -n rm -- $dst
     end
+
     run sudo -n install -d -o root -g root -m 0755 /etc/greetd
     if not sudo -n cmp -s "$src" $dst
+        # Different from what's there: copy it (the old one is kept as a backup).
         run sudo -n install --backup=numbered -o root -g root -m 0644 "$src" $dst
     else
+        # Already identical: just make sure the owner and permissions are right.
         run sudo -n chown root:root $dst
         run sudo -n chmod 0644 $dst
     end
-    run sudo -n restorecon $dst
+    run sudo -n restorecon $dst    # give it the right SELinux label
 
-    # Do not replace another display manager or restart the current session.
+    # Don't fight with another login screen (GDM, SDDM...) if one is active.
     set -l active_dm (systemctl show -p Id --value display-manager.service 2>/dev/null)
     if test -n "$active_dm"; and test "$active_dm" != greetd.service; and test "$active_dm" != display-manager.service
-        echo "Another display manager is configured ($active_dm). Leaving it unchanged."
-        echo 'Disable it manually before enabling greetd.service.'
+        echo "Another login screen is active ($active_dm). Leaving it alone."
+        echo 'Turn it off yourself first if you want greetd instead.'
     else
         run sudo -n systemctl enable greetd.service
         run sudo -n systemctl set-default graphical.target
-        echo 'greetd config applied and enabled; it takes effect on the next boot.'
-        echo '(Restarting greetd from inside a graphical session ends that session.)'
+        echo 'Login screen set up; it takes effect at the next boot.'
+        echo '(Restarting greetd while you are logged in would log you out.)'
     end
 end
 
-# ----------------------------------------------------------- dconf setup ---
-# GTK 4 apps and the desktop portal take the icon theme, cursor and fonts from
-# dconf (gsettings), not from settings.ini, and dconf is not a dotfile.
-# Save it on a configured machine with:
+# --- Desktop settings (dconf) -----------------------------------------------
+# The icon theme, cursor and fonts are stored in a settings database (dconf),
+# not in a file, so they're saved to system/dconf/interface.ini in this folder.
+# To update that file from a machine that's set up the way you like:
 #   dconf dump /org/gnome/desktop/interface/ > ~/.dotfiles/system/dconf/interface.ini
-function apply_dconf --argument-names dotfiles
-    set -l dump "$dotfiles/system/dconf/interface.ini"
-    if not test -f "$dump"
-        echo "No saved dconf settings at $dump; skipping."
+function apply_desktop_settings --argument-names dotfiles
+    set -l saved "$dotfiles/system/dconf/interface.ini"
+    if not test -f "$saved"
+        echo "No saved desktop settings at $saved; skipping."
         return 0
     end
     if not command -q dconf
-        echo 'dconf is not installed; skipping desktop interface settings.'
+        echo 'dconf is not installed; skipping desktop settings.'
         return 0
     end
-    echo 'Applying desktop interface settings (icon theme, cursor, fonts)...'
-    run dconf load /org/gnome/desktop/interface/ <"$dump"
+    echo 'Applying icon theme, cursor and font settings...'
+    run dconf load /org/gnome/desktop/interface/ <"$saved"
 end
 
-# ---------------------------------------------------------- preconditions ---
+# --- Font ---------------------------------------------------------------------
+function has_meslo_font
+    fc-list : family | string match -qr '(^|,)MesloLGS Nerd Font(,|$)'
+end
+
+# --- CachyOS kernel -----------------------------------------------------------
+# Installs the CachyOS kernel NEXT TO Fedora's, which stays the default.
+# Pick "CachyOS" in the boot menu to try it. Skipped (with the reason shown)
+# on VMs, containers, unsupported CPUs and Secure Boot machines.
+function install_cachyos_kernel
+    if test "$CACHYOS_KERNEL" = 0
+        echo 'Skipped: turned off with CACHYOS_KERNEL=0.'
+        return 0
+    end
+    if test (uname -m) != x86_64
+        echo 'Skipped: CachyOS only supports normal 64-bit PCs (x86_64).'
+        return 0
+    end
+    if not type -q systemd-detect-virt
+        echo 'Skipped: cannot tell whether this is a virtual machine.'
+        return 0
+    end
+    if systemd-detect-virt --container --quiet
+        echo 'Skipped: containers use the host computer'\''s kernel.'
+        return 0
+    end
+    if systemd-detect-virt --vm --quiet; and test "$CACHYOS_IN_VM" != 1
+        echo 'Skipped: this is a virtual machine (set CACHYOS_IN_VM=1 to try anyway).'
+        return 0
+    end
+
+    # Ask the system which CPU feature level it really supports.
+    # v3 = most CPUs from about 2015 on (normal CachyOS kernel)
+    # v2 = older CPUs (long-term-support CachyOS kernel)
+    set -l loader /lib64/ld-linux-x86-64.so.2
+    if not test -x $loader
+        echo 'Skipped: could not check the CPU.'
+        return 0
+    end
+    set -l hwcaps (env LC_ALL=C $loader --help)
+    or begin
+        echo 'Skipped: could not check the CPU.'
+        return 0
+    end
+    set -l level
+    if string match -qr '^\s*x86-64-v3 \(supported, searched\)' -- $hwcaps
+        set level v3
+    else if string match -qr '^\s*x86-64-v2 \(supported, searched\)' -- $hwcaps
+        set level v2
+    else
+        echo 'Skipped: this CPU is too old for CachyOS kernels.'
+        return 0
+    end
+
+    # With Secure Boot on, the PC may refuse to start a kernel Fedora didn't
+    # sign. The script never turns Secure Boot off by itself.
+    if test -d /sys/firmware/efi
+        set -l sb (env LC_ALL=C mokutil --sb-state 2>&1)
+        or begin
+            echo 'Skipped: could not check whether Secure Boot is on.'
+            return 0
+        end
+        if not string match -q 'SecureBoot disabled' -- $sb
+            echo 'Skipped: Secure Boot is on (or its state is unclear).'
+            return 0
+        end
+    end
+
+    # Pick the version. The faster "LTO" build is used unless something here
+    # builds drivers itself (akmods/DKMS, e.g. NVIDIA drivers), which works
+    # better with the normal build.
+    set -l compiler lto
+    any_package_installed akmods dkms kernel-cachyos-core kernel-cachyos-lts-core
+    and set compiler gcc
+
+    set -l project bieszczaders/kernel-cachyos
+    set -l kernel kernel-cachyos
+    test $level = v2; and set kernel kernel-cachyos-lts
+    if test $compiler = lto
+        set project bieszczaders/kernel-cachyos-lto
+        set kernel $kernel-lto
+    end
+    set -l cpu (env LC_ALL=C lscpu | string match -r '^Model name:.*$')
+    set -q cpu[1]; and echo $cpu[1]
+    echo "Choosing: $kernel (CPU level $level, $compiler build)"
+
+    # Make sure Fedora's own kernel is there as a fallback, and remember which
+    # kernel starts by default right now.
+    if not rpm -q --quiet kernel-core
+        echo 'Skipped: Fedora'\''s own kernel is missing, so there would be no fallback.'
+        return 0
+    end
+    set -l old_default (sudo -n grubby --default-kernel)
+    or begin
+        echo 'Skipped: could not find out which kernel starts by default.'
+        return 0
+    end
+    if test (count $old_default) -ne 1; or not sudo -n test -f "$old_default"
+        echo 'Skipped: could not confirm the current default kernel.'
+        return 0
+    end
+
+    # Add the CachyOS software source and install the kernel. Old kernels are
+    # never removed during this install.
+    run sudo -n dnf -y copr enable $project
+    set -l devel $kernel-devel-matched
+    echo "+ sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel"
+    if not sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel
+        sudo -n grubby --set-default="$old_default"
+        or echo 'WARNING: could not put back the previous default kernel.' >&2
+        die 'Installing the CachyOS kernel failed.'
+    end
+
+    # Installing a kernel can make it the default. Put the old default back.
+    run sudo -n grubby --set-default="$old_default"
+    run rpm -q $kernel $devel
+    echo "Installed $kernel. Fedora's kernel still starts by default: $old_default"
+    echo 'To try CachyOS: pick its entry in the boot menu (GRUB).'
+    if type -q getenforce; and test (getenforce) != Disabled
+        echo 'The CachyOS Fedora maintainers recommend this SELinux setting:'
+        echo '  sudo setsebool -P domain_kernel_load_modules on'
+        echo 'Look into it before booting CachyOS; this script leaves SELinux unchanged.'
+    end
+    echo 'If CachyOS works well, make it the default while running it:'
+    echo '  sudo grubby --set-default=/boot/vmlinuz-(uname -r)'
+end
+
+
+# ============================================================================
+#  THE INSTALLATION
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+step 1 'Checking this computer'
+# ----------------------------------------------------------------------------
 
 test (id -u) -ne 0; or die 'Run this as your normal user, not with sudo.'
 if not test -f /etc/fedora-release; or not type -q dnf
-    die 'This installer requires regular Fedora with DNF.'
+    die 'This script only works on Fedora.'
 end
-set -l fedora (rpm -E %fedora)
+set -l fedora (rpm -E %fedora)    # Fedora version number, e.g. 45
 if not string match -qr '^[0-9]+$' -- $fedora; or test $fedora -lt 45
-    die 'This installer targets Fedora 45 or newer.'
+    die 'This script needs Fedora 45 or newer.'
 end
-set -l arch (uname -m)
+set -l arch (uname -m)            # type of processor, e.g. x86_64
 
-# Locate the repository even when launched from another working directory.
+# Find this folder, even if the script was started from somewhere else.
 set -l dotfiles (dirname (realpath (status filename)))
 test -d "$dotfiles/.config"
-or die "Expected a .config directory in $dotfiles; keep install.fish at the repository root."
+or die "No .config folder found in $dotfiles. Keep install.fish in the top of your dotfiles folder."
 cd "$dotfiles"; or exit 1
 
-# Authenticate once; refresh the sudo timestamp while the installer runs.
-# All subsequent sudo commands use -n so they fail instead of prompting.
-echo 'Authenticating for system installation...'
+# Ask for your password once, then keep it "remembered" in the background
+# until the script ends, so it never stops halfway to ask again.
+echo 'Your password is needed to install software:'
 sudo -v; or exit 1
-
 fish --no-config -c '
     while kill -0 $argv[1] 2>/dev/null
         sudo -n -v; or exit 1
@@ -203,66 +438,24 @@ fish --no-config -c '
     end
 ' $fish_pid </dev/null >/dev/null 2>&1 &
 set -g installer_sudo_keepalive $last_pid
-
 function stop_sudo_keepalive --on-event fish_exit
     set -q installer_sudo_keepalive[1]; and kill $installer_sudo_keepalive 2>/dev/null
 end
 
-# `fish install.fish --system` re-applies only the system config (greetd)
-# after editing it in the repository, without reinstalling anything.
+# Shortcut: "fish install.fish --system" only re-applies the login screen
+# and desktop settings, then stops.
 if contains -- --system $argv
-    deploy_greetd $dotfiles
-    apply_dconf $dotfiles
+    setup_login_screen $dotfiles
+    apply_desktop_settings $dotfiles
     exit
 end
 
-# ---------------------------------------------------------- package lists ---
-# Keep the package lists here so they are easy to edit.
+# ----------------------------------------------------------------------------
+step 2 'Adding software sources'
+# ----------------------------------------------------------------------------
+# Extra places to download software from, besides Fedora itself.
 
-set -l essentials \
-    fish git stow openssh-clients curl wget2 unzip zip rsync \
-    eza fastfetch btop jq ripgrep fd-find fzf \
-    lm_sensors smartmontools flatpak fontconfig
-
-set -l desktop \
-    noctalia ghostty qt5ct qt6ct greetd tuigreet \
-    pipewire pipewire-pulseaudio pipewire-alsa wireplumber pavucontrol \
-    xdg-desktop-portal xdg-desktop-portal-gtk \
-    wl-clipboard grim slurp brightnessctl playerctl \
-    gvfs gvfs-fuse gvfs-smb gcr gnome-keyring \
-    polkit xorg-x11-server-Xwayland \
-    google-noto-color-emoji-fonts
-
-# Steam and the 32-bit (multilib) packages only exist on x86_64.
-set -l gaming \
-    steam mangohud mangohud.i686 gamemode pipewire.i686 \
-    mesa-vulkan-drivers mesa-vulkan-drivers.i686 \
-    mesa-dri-drivers mesa-dri-drivers.i686
-
-# Prefer native packages for these apps when available in enabled repositories.
-# Existing installations (RPM or Flatpak) are retained, not migrated.
-set -l native_preferred \
-    vesktop:dev.vencord.Vesktop \
-    gnome-text-editor:org.gnome.TextEditor \
-    baobab:org.gnome.baobab
-
-# Official or better-supported Flatpak builds for these applications.
-set -l flatpaks \
-    dev.eden_emu.eden \
-    md.obsidian.Obsidian \
-    org.prismlauncher.PrismLauncher \
-    app.zen_browser.zen \
-    org.vinegarhq.Sober \
-    com.bitwarden.desktop
-
-# GPU Screen Recorder requires a system Flatpak for AMD/Intel monitor capture.
-set -l recorder com.dec05eba.gpu_screen_recorder
-
-# ----------------------------------------------------------- repositories ---
-# All repositories are configured first so every RPM can be installed in a
-# single DNF transaction (one metadata load, one dependency solve).
-
-# RPM Fusion (native Steam). Both release packages in one transaction.
+# RPM Fusion: Steam and other software Fedora can't include.
 set -l rpmfusion
 for repo in free nonfree
     rpm -q --quiet rpmfusion-$repo-release
@@ -270,8 +463,8 @@ for repo in free nonfree
 end
 set -q rpmfusion[1]; and run sudo -n dnf install -y $rpmfusion
 
-# Terra (Umbriel and Luciole nightly packages)
-# Bootstrap using the repository's published signing key, not --nogpgcheck.
+# Terra: Umbriel, Luciole and other newer software.
+# (Its signing key is checked, so downloads can't be tampered with.)
 if not rpm -q --quiet terra-release
     set -l terra "https://repos.fyralabs.com/terra$fedora"
     run sudo -n dnf install -y --repofrompath "terra,$terra" \
@@ -279,7 +472,7 @@ if not rpm -q --quiet terra-release
         --setopt=terra.gpgcheck=1 terra-release
 end
 
-# Native VSCodium (keeps access to host tooling and Git).
+# VSCodium: the code editor (as a normal app, so it can use your terminal tools).
 set -l want_codium 0
 if not rpm -q --quiet codium
     set want_codium 1
@@ -293,66 +486,71 @@ if not rpm -q --quiet codium
             'repo_gpgcheck=1' \
             'gpgkey=https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg' \
             'metadata_expire=1h' | sudo -n tee /etc/yum.repos.d/vscodium.repo >/dev/null
-        or die 'Could not write /etc/yum.repos.d/vscodium.repo'
+        or die 'Could not add the VSCodium software source.'
     end
 end
 
-# ---------------------------------------------- native-vs-Flatpak choices ---
-# One repoquery for all candidates instead of one DNF run per package.
+# ----------------------------------------------------------------------------
+step 3 'Installing system apps'
+# ----------------------------------------------------------------------------
 
-set -l flatpak_apps     # user Flatpaks still to install
-set -l native_rpms      # native-preferred RPMs that are available
-set -l query_pkgs
-set -l query_apps
-for entry in $native_preferred
+# For each "prefer system package" app: is it available as a system package?
+# If not, remember to install its Flatpak in step 4 instead.
+set -l flatpak_apps          # Flatpaks to install in step 4
+set -l system_choices        # system packages chosen here
+set -l to_check_pkgs
+set -l to_check_apps
+for entry in $prefer_system_package
     set -l parts (string split -m 1 : -- $entry)
     if rpm -q --quiet $parts[1]; or flatpak_installed $parts[2]
-        continue
+        continue             # already installed one way or the other
     end
-    set -a query_pkgs $parts[1]
-    set -a query_apps $parts[2]
+    set -a to_check_pkgs $parts[1]
+    set -a to_check_apps $parts[2]
 end
-if set -q query_pkgs[1]
-    # Privileged so it shares DNF's cache; -y accepts repo key imports.
-    # DNF5's --queryformat does not append a newline, so add one explicitly.
-    set -l available (sudo -n dnf -y -q repoquery --available --queryformat '%{name}\n' $query_pkgs)
-    or die 'Failed to query repositories for native-preferred packages.'
-    for i in (seq (count $query_pkgs))
-        if contains -- $query_pkgs[$i] $available
-            set -a native_rpms $query_pkgs[$i]
+if set -q to_check_pkgs[1]
+    set -l available (sudo -n dnf -y -q repoquery --available --queryformat '%{name}\n' $to_check_pkgs)
+    or die 'Could not check which apps are available as system packages.'
+    for i in (seq (count $to_check_pkgs))
+        if contains -- $to_check_pkgs[$i] $available
+            set -a system_choices $to_check_pkgs[$i]
         else
-            echo "$query_pkgs[$i] unavailable as RPM; using Flathub instead."
-            set -a flatpak_apps $query_apps[$i]
+            echo "$to_check_pkgs[$i] isn't available as a system package; using the Flatpak instead."
+            set -a flatpak_apps $to_check_apps[$i]
         end
     end
 end
 
-# ----------------------------------------------------- single RPM install ---
+# Build the full shopping list.
+set -l packages $essentials $desktop $system_choices
 
-# Retain an existing noctalia-git rather than conflict with it.
+# Keep a "noctalia-git" you installed yourself instead of replacing it.
 if rpm -q --quiet noctalia-git
-    set desktop (string match -v -- noctalia $desktop)
+    set packages (string match -v -- noctalia $packages)
 end
 
-set -l packages $essentials $desktop $native_rpms
 if test "$arch" = x86_64
     set -a packages $gaming
-    # Tools used by the CachyOS stage; usually preinstalled, cheap to ensure.
+    # Small tools the CachyOS step needs (usually already installed).
     test "$CACHYOS_KERNEL" != 0; and set -a packages dnf5-plugins grubby mokutil
 else
-    echo "Skipping Steam and 32-bit packages on $arch."
+    echo "Skipping Steam and 32-bit packages: this isn't a normal 64-bit PC ($arch)."
 end
-# Retain already-installed variants rather than replace them with nightlies.
+
+# Keep any Umbriel/Luciole you already have instead of the nightly builds.
 type -q umbriel; or set -a packages umbriel-nightly
 type -q luciole; or set -a packages luciole-nightly
 test $want_codium -eq 1; and set -a packages codium
 
+# Install everything in one go (much faster than one app at a time).
 run sudo -n dnf install -y $packages
 
-# Flatpak's /etc/profile.d script only adds its export directories to
-# XDG_DATA_DIRS at login. Add them for this run too, so a freshly installed
-# Flatpak doesn't warn on every command and the apps are found immediately.
-# (Quoted so an unset variable gives "" instead of making string read stdin.)
+# ----------------------------------------------------------------------------
+step 4 'Installing Flatpak apps'
+# ----------------------------------------------------------------------------
+
+# Flatpak normally only finds its apps after you log in again. Tell this
+# session where they are now, so it doesn't print warnings.
 set -l data_dirs (string split : -- "$XDG_DATA_DIRS" | string match -v '')
 set -q data_dirs[1]; or set data_dirs /usr/local/share /usr/share
 set -l flatpak_user_share "$HOME/.local/share/flatpak/exports/share"
@@ -362,142 +560,124 @@ for dir in /var/lib/flatpak/exports/share $flatpak_user_share
 end
 set -gx XDG_DATA_DIRS (string join : -- $data_dirs)
 
-# Prism Launcher is installed via Flatpak and manages its own Java runtimes.
-# No host Java packages or Adoptium repository are needed for Minecraft.
-
-# --------------------------------------------------------------- Flatpaks ---
-
-# Flathub (user apps). Keep repository signature verification enabled.
+# Add Flathub, the app store most Flatpaks come from.
 run flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 
-# Keep existing installations and avoid creating duplicates where known.
-for app in $flatpaks
-    flatpak_installed $app; and continue
-    set -l native_app
-    switch $app
-        case dev.eden_emu.eden
-            set native_app eden-emulator eden
-        case md.obsidian.Obsidian
-            set native_app obsidian
-        case org.prismlauncher.PrismLauncher
-            set native_app prismlauncher
-        case app.zen_browser.zen
-            set native_app zen-browser
-        case com.bitwarden.desktop
-            set native_app bitwarden bitwarden-desktop
-    end
-    if any_rpm_installed $native_app
-        echo "Keeping existing native installation for $app."
+# Decide which Flatpaks still need installing.
+for entry in $flatpaks
+    set -l parts (string split -m 1 : -- $entry)
+    set -l app $parts[1]
+    set -l system_names (string split , -- "$parts[2]" | string match -v '')
+    flatpak_installed $app; and continue        # already installed
+    if any_package_installed $system_names
+        echo "Skipping $app: you already have it as a system package."
         test $app = org.prismlauncher.PrismLauncher
-        and echo 'Native Prism may require separately installed Java runtimes.'
+        and echo '(The system version of Prism may need Java installed separately.)'
         continue
     end
     set -a flatpak_apps $app
 end
 
-# One Flatpak transaction for every missing user app (shared runtimes are
-# resolved and downloaded once).
+# Install them all at once (shared parts are only downloaded once).
+# Big downloads can take a while; the progress bar shows it's working.
 set -q flatpak_apps[1]; and run flatpak install --user -y flathub $flatpak_apps
 
-# Install GPU Screen Recorder system-wide for AMD/Intel monitor capture.
-# Never remove an existing user installation or its data automatically.
-if not flatpak_installed --system $recorder
-    if flatpak_installed --user $recorder
-        echo 'GPU Screen Recorder already exists as a user Flatpak.'
-        echo 'Installing system version for monitor capture; remove the user copy manually if desired.'
+# GPU Screen Recorder, for all users (see "YOUR SETTINGS").
+if not flatpak_installed --system $screen_recorder
+    if flatpak_installed --user $screen_recorder
+        echo 'You also have GPU Screen Recorder installed just for you; you can remove that copy later.'
     end
     run sudo -n flatpak remote-add --system --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-    run sudo -n flatpak install --system -y flathub $recorder
+    run sudo -n flatpak install --system -y flathub $screen_recorder
 end
 
-# --------------------------------------------------------------- dotfiles ---
+# ----------------------------------------------------------------------------
+step 5 'Linking your config files'
+# ----------------------------------------------------------------------------
+# Stow puts a link in your home folder for every file in this folder, so
+# programs read your config straight from here. Edit the file here, and every
+# program sees the change.
 
-# The existing Fish config expects the GCR socket.
-run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
-
-# Files that programs create with defaults on first run (shell config,
-# Noctalia's setup-wizard marker). If the repository provides its
-# own version, move the generated one aside so Stow can link yours. Anything
-# not listed here still stops the run as a conflict.
-set -l replaceable \
-    .config/fish/config.fish \
-    .local/state/noctalia/.setup-complete
-# Noctalia's shared settings live in ~/.config/noctalia/*.toml (never written
-# by Noctalia). ~/.local/state/noctalia/settings.toml holds each machine's own
-# GUI changes and is deliberately not part of the repository.
+# Programs that already ran may have created their own default files.
+# Back those up (as NAME.backup.DATE-TIME) so your versions can be linked.
 set -l stamp (date +%Y%m%d-%H%M%S)
 set -l moved_from
 set -l moved_to
-
-for rel in $replaceable
+for rel in $replaceable_files
     set -l target "$HOME/$rel"
-    test -e "$dotfiles/$rel"; or continue
-    test -f "$target"; and not test -L "$target"; or continue
+    test -e "$dotfiles/$rel"; or continue                    # you don't have your own version
+    test -f "$target"; and not test -L "$target"; or continue  # nothing to replace
     set -l backup "$target.backup.$stamp"
-    # Never overwrite an earlier backup.
     if test -e "$backup"; or test -L "$backup"
-        die "Backup already exists at $backup; refusing to overwrite it."
+        die "A backup already exists at $backup; not overwriting it."
     end
     run mv -- "$target" "$backup"
     set -a moved_from "$target"
     set -a moved_to "$backup"
 end
 
-# Deploy the repository as a single Stow package. Never adopt or overwrite
-# existing configuration files automatically. Stop on remaining conflicts.
-# --no-folding links individual files, never whole directories: otherwise a
-# missing ~/.local/state/noctalia (etc.) would become a link into the repo and
-# apps would write their runtime state and caches straight into your dotfiles.
+# What Stow should skip: this script and the "system" folder (handled separately).
+# --no-folding: link each file, never a whole folder, so programs can't write
+# their temporary files into this folder by accident.
 set -l stow_args --dir="$dotfiles" --target="$HOME" --no-folding \
     --ignore='(^|/)install(-noninteractive)?\.fish$' \
     --ignore='^system$'
 
-echo 'Checking Stow deployment for conflicts...'
+# Try it first without changing anything. If any of your existing files
+# would be in the way, stop and put back the backups from above.
+echo 'Checking for files that are in the way...'
 if not stow --simulate $stow_args .
-    # Put the moved files back so a failed run leaves everything untouched.
     for i in (seq (count $moved_from))
         mv -- "$moved_to[$i]" "$moved_from[$i]"
-        and echo "Restored $moved_from[$i]."
+        and echo "Put back $moved_from[$i]."
     end
-    die 'Stow reported conflicts; nothing was deployed.'
+    die 'Some existing files are in the way (listed above); nothing was linked. Move or delete them and run again.'
 end
 run stow --verbose $stow_args .
+if set -q moved_to[1]
+    echo 'Replaced default files with your versions. Backups:'
+    printf '  %s\n' $moved_to
+end
 
-# Make Fish the login shell. usermod is the noninteractive equivalent of
-# `chsh -s` (Fedora ships chsh separately, in util-linux-user, and it would
-# prompt for a password). Takes effect at the next login.
+# Note: Noctalia's shared settings are in .config/noctalia/config.toml here.
+# Changes made in Noctalia's Settings window stay on that machine only
+# (~/.local/state/noctalia/settings.toml, not part of this folder).
+
+# ----------------------------------------------------------------------------
+step 6 'Desktop settings and shell'
+# ----------------------------------------------------------------------------
+
+# Icon theme, cursor and fonts.
+apply_desktop_settings $dotfiles
+
+# The SSH key agent your fish config uses.
+run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
+
+# Make fish your default shell (same as "chsh -s /usr/bin/fish"; applies at next login).
 set -l fish_path (command -s fish)
 set -l login_shell (string split : -- (getent passwd (id -un)))[7]
 if test "$login_shell" != "$fish_path"
     grep -qxF -- "$fish_path" /etc/shells
-    or die "$fish_path is not listed in /etc/shells; refusing to set it as the login shell."
+    or die "$fish_path is not an allowed login shell (missing from /etc/shells)."
     run sudo -n usermod --shell "$fish_path" (id -un)
-    echo "Login shell changed from $login_shell to $fish_path (applies at next login)."
-end
-if set -q moved_to[1]
-    echo 'Replaced program-generated defaults with your versions; backups:'
-    printf '  %s\n' $moved_to
-end
-apply_dconf $dotfiles
-
-# ------------------------------------------------------------------- font ---
-# Restore the exact family used by Ghostty. Update (not force-rebuild) the
-# font cache so fonts supplied by the dotfiles are detected first.
-
-function has_meslo
-    fc-list : family | string match -qr '(^|,)MesloLGS Nerd Font(,|$)'
+    echo "Default shell changed from $login_shell to fish (applies at next login)."
+else
+    echo 'fish is already your default shell.'
 end
 
-run fc-cache
-if not has_meslo
-    echo 'Installing MesloLGS Nerd Font...'
-    set -l font_version v3.5.1
+# ----------------------------------------------------------------------------
+step 7 'Checking the terminal font'
+# ----------------------------------------------------------------------------
+# Ghostty uses MesloLGS Nerd Font. Download it only if it's not installed yet.
+
+run fc-cache    # refresh the list of installed fonts
+if not has_meslo_font
+    echo 'Downloading MesloLGS Nerd Font...'
     set -l data_home "$HOME/.local/share"
     test -n "$XDG_DATA_HOME"; and set data_home "$XDG_DATA_HOME"
     set -l font_dir "$data_home/fonts/MesloLGS"
     set -l tmp (mktemp -d); and test -d "$tmp"
-    or die 'Could not create a temporary directory.'
-    # The .tar.xz archive is ~4.5 MiB versus ~107 MiB for the .zip.
+    or die 'Could not create a temporary folder.'
     if curl --fail --location --retry 3 --proto '=https' --output "$tmp/Meslo.tar.xz" \
             "https://github.com/ryanoasis/nerd-fonts/releases/download/$font_version/Meslo.tar.xz"
         and tar -xJf "$tmp/Meslo.tar.xz" -C "$tmp" --wildcards --transform='s|.*/||' '*MesloLGSNerdFont-*.ttf'
@@ -506,140 +686,28 @@ if not has_meslo
         rm -rf -- "$tmp"
     else
         rm -rf -- "$tmp"
-        die 'MesloLGS Nerd Font installation failed.'
+        die 'Installing MesloLGS Nerd Font failed.'
     end
     run fc-cache "$font_dir"
-    has_meslo; or die 'MesloLGS Nerd Font was not detected by Fontconfig.'
+    has_meslo_font; or die 'MesloLGS Nerd Font was installed but the system cannot find it.'
+else
+    echo 'MesloLGS Nerd Font is already installed.'
 end
 
-# ----------------------------------------------------------------- greetd ---
-# Deploy the login manager only after the user environment is ready.
-deploy_greetd $dotfiles
+# ----------------------------------------------------------------------------
+step 8 'Setting up the login screen'
+# ----------------------------------------------------------------------------
+setup_login_screen $dotfiles
 
-# ---------------------------------------------------------- CachyOS kernel ---
-# Install the Fedora port of CachyOS alongside the stock Fedora kernel.
-# Default: skip VMs, containers and Secure Boot systems.
-# Keep the existing default boot entry until the new kernel is tested.
-
-function install_cachyos_kernel
-    if test "$CACHYOS_KERNEL" = 0
-        echo 'CachyOS kernel installation disabled.'
-        return 0
-    end
-    if test (uname -m) != x86_64
-        echo 'Skipping CachyOS: this installer supports its x86_64 builds only.'
-        return 0
-    end
-    if not type -q systemd-detect-virt
-        echo 'Skipping CachyOS: cannot reliably detect virtualization.'
-        return 0
-    end
-    if systemd-detect-virt --container --quiet
-        echo 'Skipping CachyOS: containers share their host kernel.'
-        return 0
-    end
-    if systemd-detect-virt --vm --quiet; and test "$CACHYOS_IN_VM" != 1
-        echo 'Skipping CachyOS in a VM (set CACHYOS_IN_VM=1 to test it).'
-        return 0
-    end
-
-    # glibc reports ISA levels supported by the actual CPU and OS, including
-    # virtual CPUs. Do not infer compatibility from a marketing/model name.
-    set -l loader /lib64/ld-linux-x86-64.so.2
-    if not test -x $loader
-        echo 'Skipping CachyOS: x86-64 glibc loader unavailable.'
-        return 0
-    end
-    set -l hwcaps (env LC_ALL=C $loader --help)
-    or begin
-        echo 'Skipping CachyOS: CPU compatibility check failed.'
-        return 0
-    end
-    set -l level
-    if string match -qr '^\s*x86-64-v3 \(supported, searched\)' -- $hwcaps
-        set level v3
-    else if string match -qr '^\s*x86-64-v2 \(supported, searched\)' -- $hwcaps
-        set level v2
-    else
-        echo 'Skipping CachyOS: CPU does not report x86-64-v2 or v3 support.'
-        return 0
-    end
-
-    # A third-party kernel may not be trusted by the Fedora Secure Boot chain.
-    # Never disable Secure Boot or enroll keys automatically.
-    if test -d /sys/firmware/efi
-        set -l sb (env LC_ALL=C mokutil --sb-state 2>&1)
-        or begin
-            echo 'Skipping CachyOS: Secure Boot state could not be verified.'
-            return 0
-        end
-        if not string match -q 'SecureBoot disabled' -- $sb
-            echo 'Skipping CachyOS: Secure Boot enabled or state uncertain.'
-            return 0
-        end
-    end
-
-    # The Fedora LTO COPR can interfere with GCC-kernel AKMOD builds. Prefer
-    # GCC if akmods/DKMS or a GCC CachyOS kernel is already installed.
-    set -l compiler lto
-    any_rpm_installed akmods dkms kernel-cachyos-core kernel-cachyos-lts-core
-    and set compiler gcc
-
-    set -l project bieszczaders/kernel-cachyos
-    set -l kernel kernel-cachyos
-    test $level = v2; and set kernel kernel-cachyos-lts
-    if test $compiler = lto
-        set project bieszczaders/kernel-cachyos-lto
-        set kernel $kernel-lto
-    end
-    set -l cpu (env LC_ALL=C lscpu | string match -r '^Model name:.*$')
-    set -q cpu[1]; and echo $cpu[1]
-    echo "CachyOS selection: $kernel ($level, $compiler)"
-
-    # Stock Fedora remains a recovery option. Do not use --allowerasing or
-    # remove any existing kernels. Require an existing default boot image.
-    if not rpm -q --quiet kernel-core
-        echo 'Skipping CachyOS: no stock Fedora kernel-core installed for recovery.'
-        return 0
-    end
-    set -l old_default (sudo -n grubby --default-kernel)
-    or begin
-        echo 'Skipping CachyOS: could not identify the current boot entry.'
-        return 0
-    end
-    if test (count $old_default) -ne 1; or not sudo -n test -f "$old_default"
-        echo 'Skipping CachyOS: existing default kernel image could not be verified.'
-        return 0
-    end
-
-    # COPR enablement and GPG key imports are noninteractive; signatures
-    # are still checked. A missing package/repository is a real error.
-    run sudo -n dnf -y copr enable $project
-    # Prevent install-only cleanup from removing recovery kernels in this transaction.
-    set -l devel $kernel-devel-matched
-    echo "+ sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel"
-    if not sudo -n dnf install -y --setopt=installonly_limit=0 $kernel $devel
-        sudo -n grubby --set-default="$old_default"
-        or echo 'WARNING: could not restore previous boot default.' >&2
-        die 'CachyOS kernel installation failed.'
-    end
-    # Fedora kernel package hooks can change the default during installation.
-    # Restore it explicitly; do not install a persistent default-switch hook.
-    run sudo -n grubby --set-default="$old_default"
-    run rpm -q $kernel $devel
-    echo "Installed $kernel. Previous boot default retained: $old_default"
-    echo 'Select the CachyOS entry in GRUB to test it before changing the default.'
-    if type -q getenforce; and test (getenforce) != Disabled
-        echo 'CachyOS Fedora maintainers recommend the SELinux module-loading policy:'
-        echo '  sudo setsebool -P domain_kernel_load_modules on'
-        echo 'Review this policy before booting CachyOS; the installer leaves SELinux unchanged.'
-    end
-    echo 'After a successful test boot, set it as default if desired:'
-    echo '  sudo grubby --set-default=/boot/vmlinuz-(uname -r)  # Fish, while booted into CachyOS'
-end
-
-# Keep kernel work last so the regular desktop is deployed even if COPR fails.
+# ----------------------------------------------------------------------------
+step 9 'CachyOS kernel'
+# ----------------------------------------------------------------------------
+# Last on purpose: if this fails, everything else is already done.
 install_cachyos_kernel
 
-echo 'Application installation, dotfiles deployment, and font setup complete.'
-echo 'Log out and back in to apply session-level changes.'
+# ----------------------------------------------------------------------------
+set_color --bold green
+echo
+echo 'All done!'
+set_color normal
+echo 'Log out and back in (or reboot) so every change takes effect.'
