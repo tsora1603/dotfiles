@@ -369,8 +369,8 @@ source = "community"
 wallpaper_scheme = "faithful"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "luciole", "niri", "qt", "umbriel" ]
-    community_ids = [ "opencode", "zen-browser", "discord", "prismlauncher", "steam", "fastfetch" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "luciole", "qt", "umbriel" ]
+    community_ids = [ "opencode", "zen-browser", "discord", "obsidian", "prismlauncher", "steam", "fastfetch", "eza" ]
 
 [wallpaper]
 per_monitor_directories = true
@@ -413,7 +413,7 @@ scale = 1.5
 type = "manishmodak/aocctl:brightness"
 
 [widget.clipboard]
-custom_image = "/home/tsora/Themes/icons/buuf-nestort/apps/csd-clipboard.png"
+custom_image = "/home/tsora/.dotfiles/.local/share/icons/buuf-nestort/apps/clipit-trayicon-offline.png"
 scale = 1.5
 
 [widget.clock]
@@ -441,7 +441,7 @@ hide_when_no_unread = true
 type = "noctalia/screen_recorder:recorder"
 
 [widget.session]
-custom_image = "/home/tsora/Themes/icons/buuf-nestort/actions/application-exit-rtl-symbolic.png"
+custom_image = "/home/tsora/.dotfiles/.local/share/icons/buuf-nestort/actions/application-exit-rtl-symbolic.png"
 scale = 2.1500000000000004
 
 [widget.spacer_1]
@@ -462,12 +462,12 @@ pinned = [ "vesktop" ]
 scale = 1.1500000000000001
 
 [widget.volume]
-custom_image = "/home/tsora/Themes/icons/buuf-nestort/actions/speaker.png"
+custom_image = "/home/tsora/.dotfiles/.local/share/icons/buuf-nestort/apps/volume-knob.png"
 font_scale = 0.75
 scale = 1.5
 
 [widget.wallpaper]
-custom_image = "/home/tsora/Themes/icons/buuf-nestort/apps/me.dusansimic.DynamicWallpaper.png"
+custom_image = "/home/tsora/.dotfiles/.local/share/icons/buuf-nestort/apps/me.dusansimic.DynamicWallpaper.png"
 scale = 1.7
 
 [widget.workspaces]
