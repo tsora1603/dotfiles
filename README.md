@@ -1,8 +1,8 @@
 # dotfiles
 
 My **FUN** stack: **F**edora + **U**mbriel + **N**octalia. Umbriel is the
-compositor, Noctalia the shell, with Ghostty and fish for the terminal. One
-script takes a fresh Fedora install and turns it into this.
+compositor, Noctalia the shell, with Ghostty and fish for the terminal. A fish script
+script takes a fresh Fedora Everything install and turns it into this.
 
 ## Setting up a new machine
 
@@ -46,8 +46,8 @@ finished.
 - **No Wi-Fi?** The minimal install can leave out the Wi-Fi firmware. Get online
   with a cable or USB tethering from your phone, then for Intel cards:
   `sudo dnf install iwlwifi-mvm-firmware` and reboot.
-- **Wrong keyboard layout in the console?** `sudo localectl set-keymap br-abnt2`
-  and `sudo localectl set-x11-keymap br abnt2`.
+- **Wrong keyboard layout in the console?** `sudo localectl set-keymap <country-layout>`
+  and `sudo localectl set-x11-keymap <country> <layout>`.
 
 ## What's in here
 
@@ -127,7 +127,7 @@ dconf dump /org/gnome/desktop/interface/ > ~/.dotfiles/system/dconf/interface.in
 **Changed the login screen config?** Edit `system/etc/greetd/config.toml`, then
 `fish install.fish --system`. It takes effect after a reboot.
 
-## When something goes wrong
+## Troubleshooting
 
 - **"Some existing files are in the way"**: a file already exists where a link
   should go. Move it into this folder (if you want to keep it) or delete it,
