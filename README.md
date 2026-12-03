@@ -1,7 +1,6 @@
 # dotfiles
 
-My **FUN** stack: **F**edora + **U**mbriel + **N**octalia. A fish script
-script takes care of all user configs, icon themes, fonts and wallpapers
+My **FUN** stack: **F**edora + **U**mbriel + **N**octalia. A fish script takes care of all user configs, icon themes, fonts and wallpapers
 
 ## Setting up a new machine
 
