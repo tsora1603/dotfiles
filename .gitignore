@@ -11,3 +11,5 @@ icon-theme.cache
 .local/state/noctalia/*
 !.local/state/noctalia/settings.toml
 !.local/state/noctalia/.setup-complete
+.config/noctalia/zz-local.toml
+.config/umbriel/local.toml

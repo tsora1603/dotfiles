@@ -1,5 +1,3 @@
-config_version = 20
-
 [accessibility]
 ui_scale = 1.4000000134110451
 
@@ -371,6 +369,23 @@ wallpaper_scheme = "faithful"
     [theme.templates]
     builtin_ids = [ "btop", "gtk3", "gtk4", "ghostty", "luciole", "qt", "umbriel" ]
     community_ids = [ "opencode", "zen-browser", "discord", "obsidian", "prismlauncher", "steam", "fastfetch", "eza" ]
+
+        [theme.templates.user.frosted_glass]
+        input_path = "~/.config/noctalia/templates/frosted-glass.css"
+        output_path = [
+            "~/.config/vesktop/themes/noctalia-frosted-glass.theme.css",
+            "~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/noctalia-frosted-glass.theme.css"
+        ]
+
+        [theme.templates.user.translucence_vesktop]
+        input_path = "$XDG_CONFIG_HOME/noctalia/templates/translucence.css"
+        output_path = "$XDG_CONFIG_HOME/vesktop/themes/Translucence-Noctalia.theme.css"
+        requires_path = "$XDG_CONFIG_HOME/vesktop"
+
+        [theme.templates.user.translucence_vesktop_flatpak]
+        input_path = "$XDG_CONFIG_HOME/noctalia/templates/translucence.css"
+        output_path = "~/.var/app/dev.vencord.Vesktop/config/vesktop/themes/Translucence-Noctalia.theme.css"
+        requires_path = "~/.var/app/dev.vencord.Vesktop/config/vesktop"
 
 [wallpaper]
 per_monitor_directories = true
