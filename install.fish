@@ -416,34 +416,18 @@ end
 run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
 
 # Files that programs create with defaults on first run (shell config,
-# Noctalia's settings after its setup wizard). If the repository provides its
+# Noctalia's setup-wizard marker). If the repository provides its
 # own version, move the generated one aside so Stow can link yours. Anything
 # not listed here still stops the run as a conflict.
 set -l replaceable \
     .config/fish/config.fish \
-    .local/state/noctalia/settings.toml \
     .local/state/noctalia/.setup-complete
+# Noctalia's shared settings live in ~/.config/noctalia/*.toml (never written
+# by Noctalia). ~/.local/state/noctalia/settings.toml holds each machine's own
+# GUI changes and is deliberately not part of the repository.
 set -l stamp (date +%Y%m%d-%H%M%S)
 set -l moved_from
 set -l moved_to
-
-# A running Noctalia saves its in-memory settings back to settings.toml as
-# soon as the file goes away, re-creating the conflict. Stop it first; it is
-# started again by logging back in (or by your compositor's autostart).
-set -l noctalia_settings .local/state/noctalia/settings.toml
-set -l noctalia_stopped 0
-if test -e "$dotfiles/$noctalia_settings"; and test -f "$HOME/$noctalia_settings"; and not test -L "$HOME/$noctalia_settings"
-    and pgrep -u (id -u) -x noctalia >/dev/null
-    echo 'Stopping Noctalia so it cannot rewrite its settings during deployment...'
-    pkill -u (id -u) -x noctalia
-    for i in (seq 10)
-        pgrep -u (id -u) -x noctalia >/dev/null; or break
-        sleep 0.5
-    end
-    pgrep -u (id -u) -x noctalia >/dev/null
-    and die 'Noctalia is still running; quit it and run the installer again.'
-    set noctalia_stopped 1
-end
 
 for rel in $replaceable
     set -l target "$HOME/$rel"
@@ -493,9 +477,6 @@ end
 if set -q moved_to[1]
     echo 'Replaced program-generated defaults with your versions; backups:'
     printf '  %s\n' $moved_to
-end
-if test $noctalia_stopped -eq 1
-    echo 'Noctalia was stopped. Log out and back in to start it with your settings.'
 end
 apply_dconf $dotfiles
 
