@@ -478,6 +478,18 @@ if not stow --simulate $stow_args .
     die 'Stow reported conflicts; nothing was deployed.'
 end
 run stow --verbose $stow_args .
+
+# Make Fish the login shell. usermod is the noninteractive equivalent of
+# `chsh -s` (Fedora ships chsh separately, in util-linux-user, and it would
+# prompt for a password). Takes effect at the next login.
+set -l fish_path (command -s fish)
+set -l login_shell (string split : -- (getent passwd (id -un)))[7]
+if test "$login_shell" != "$fish_path"
+    grep -qxF -- "$fish_path" /etc/shells
+    or die "$fish_path is not listed in /etc/shells; refusing to set it as the login shell."
+    run sudo -n usermod --shell "$fish_path" (id -un)
+    echo "Login shell changed from $login_shell to $fish_path (applies at next login)."
+end
 if set -q moved_to[1]
     echo 'Replaced program-generated defaults with your versions; backups:'
     printf '  %s\n' $moved_to
