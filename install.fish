@@ -9,7 +9,8 @@
 #    3. Installs system apps with DNF
 #    4. Installs Flatpak apps from Flathub
 #    5. Links your config files from this folder into your home folder (Stow)
-#    6. Applies desktop settings and makes fish your shell
+#    6. Applies desktop settings, the Noctalia logo, the SSH key agent,
+#       and makes fish your shell
 #    7. Installs the MesloLGS Nerd Font if it's missing
 #    8. Sets up the login screen (greetd + tuigreet)
 #    9. Installs the CachyOS kernel next to Fedora's (real hardware only)
@@ -672,6 +673,18 @@ if set -q absolute_links[1]
     die 'Nothing was changed. Fix the links above and run again.'
 end
 
+# Remove links in your home folder that point to files no longer in this
+# folder (e.g. after "git pull" removed something). Only links pointing into
+# this folder are touched; programs recreate generated files themselves.
+set -l repo_name (basename "$dotfiles")
+for link in (find $HOME/.config $HOME/.local $HOME/.ssh $HOME/.var -xtype l 2>/dev/null)
+    set -l points_to (readlink -- "$link")
+    if string match -q -- "*$repo_name/*" "$points_to"
+        echo "Removing broken link: $link"
+        rm -- "$link"
+    end
+end
+
 # Programs that already ran may have created their own default files.
 # Back those up (as NAME.backup.DATE-TIME) so your versions can be linked.
 set -l stamp (date +%Y%m%d-%H%M%S)
@@ -714,6 +727,8 @@ if not stow --simulate $stow_args .
     die 'Some existing files are in the way (listed above); nothing was linked. Move or delete them and run again.'
 end
 run stow --verbose $stow_args .
+# SSH wants its folder private; Stow creates it with normal permissions.
+test -d "$HOME/.ssh"; and run chmod 700 "$HOME/.ssh"
 if set -q moved_to[1]
     echo 'Replaced default files with your versions. Backups:'
     printf '  %s\n' $moved_to
@@ -765,8 +780,20 @@ apply_desktop_settings $dotfiles
 # Your image as Noctalia's own logo (see "YOUR SETTINGS").
 apply_noctalia_logo $dotfiles $noctalia_logo
 
-# The SSH key agent your fish config uses.
-run systemctl --user --no-ask-password enable --now gcr-ssh-agent.socket
+# The SSH key agent your fish config uses: OpenSSH's own, defined in
+# .config/systemd/user/openssh-agent.service. You type your key's passphrase
+# once after logging in; it's remembered until you log out.
+if test -f "$dotfiles/.config/systemd/user/openssh-agent.service"
+    run systemctl --user daemon-reload
+    run systemctl --user --no-ask-password enable --now openssh-agent.service
+    # Turn off GNOME's agent, which can't show its passphrase prompt here.
+    # Fedora turns it on for every user, so if it's still on after disabling,
+    # block it for this user ("mask").
+    systemctl --user --no-ask-password disable --now gcr-ssh-agent.socket gcr-ssh-agent.service 2>/dev/null
+    if systemctl --user -q is-enabled gcr-ssh-agent.socket 2>/dev/null
+        run systemctl --user --no-ask-password mask --now gcr-ssh-agent.socket gcr-ssh-agent.service
+    end
+end
 
 # Make fish your default shell (same as "chsh -s /usr/bin/fish"; applies at next login).
 set -l fish_path (command -s fish)
