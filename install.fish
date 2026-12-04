@@ -18,6 +18,7 @@
 #  HOW TO RUN IT
 #    fish install.fish                 the full setup (safe to run again)
 #    fish install.fish --system        only re-apply login screen, desktop settings, Noctalia logo
+#    fish install.fish --fix-luciole   repair Luciole files only (no sudo)
 #    CACHYOS_KERNEL=0 fish install.fish    full setup, but skip the kernel
 #    CACHYOS_IN_VM=1 fish install.fish     also try the kernel inside a VM
 #
@@ -160,6 +161,76 @@ end
 # The first word of a command, e.g. "tuigreet" from "tuigreet --time".
 function first_word
     string split -f1 ' ' -- (string trim -- $argv[1])
+end
+
+# --- Luciole / GTK writable configuration -----------------------------------
+# These files are edited by Luciole and must not be deployed as symlinks.
+# Copy saved defaults only on first install or when replacing our own link.
+function repair_luciole --argument-names dotfiles
+    for dir in .config .config/gtk-3.0 .config/luciole
+        if test -L "$HOME/$dir"
+            die "Refusing to write through a directory symlink: $HOME/$dir"
+        end
+    end
+
+    for rel in .config/gtk-3.0/bookmarks .config/luciole/settings.toml
+        set -l src "$dotfiles/$rel"
+        set -l dst "$HOME/$rel"
+        if test -L "$dst"
+            # Do not replace links owned by a different configuration manager.
+            set -l resolved (realpath -m -- "$dst")
+            set -l expected (realpath -m -- "$src")
+            test -n "$resolved"; and test "$resolved" = "$expected"
+            or die "Unexpected symlink at $dst; inspect it before continuing."
+            test -f "$dst"; or die "Cannot read the linked file $dst."
+        else if test -e "$dst"
+            test -f "$dst"; or die "Expected a regular file at $dst."
+            continue
+        else if not test -e "$src"; and not test -L "$src"
+            continue
+        end
+        test -f "$src"; or die "Cannot read $src."
+        run mkdir -p -- (dirname "$dst")
+        set -l tmp (mktemp "$dst.tmp.XXXXXXXX"); or die "Cannot create temporary file for $dst."
+        if not install -m 0600 -- "$src" "$tmp"; or not mv -T -- "$tmp" "$dst"
+            rm -f -- "$tmp"
+            die "Could not copy $src to $dst."
+        end
+        echo "Installed writable local file: $dst"
+    end
+
+    # Lock files are runtime data. Unlink our existing Stow links only;
+    # leave real lock files alone so active applications can keep using them.
+    for rel in .config/gtk-3.0/.bookmarks.lock .config/luciole/.settings.toml.lock
+        set -l dst "$HOME/$rel"
+        if test -L "$dst"
+            set -l resolved (realpath -m -- "$dst")
+            set -l expected (realpath -m -- "$dotfiles/$rel")
+            test -n "$resolved"; and test "$resolved" = "$expected"
+            or die "Unexpected lock symlink at $dst; inspect it before continuing."
+            run rm -- "$dst"
+        end
+    end
+
+    # Migrate the old GitHub pin only if that folder is gone and Projects exists.
+    set -l bookmarks "$HOME/.config/gtk-3.0/bookmarks"
+    if test -f "$bookmarks"; and not test -e "$HOME/GitHub"; and not test -L "$HOME/GitHub"; and test -d "$HOME/Projects"
+        set -l tmp (mktemp "$bookmarks.tmp.XXXXXXXX"); or die 'Cannot create temporary bookmarks file.'
+        if not awk '
+            BEGIN { old = "file://" ENVIRON["HOME"] "/GitHub"; new = "file://" ENVIRON["HOME"] "/Projects" }
+            $1 == old { print new " Projects"; next }
+            { print }
+        ' "$bookmarks" > "$tmp"
+            rm -f -- "$tmp"
+            die 'Could not update the old GitHub bookmark.'
+        end
+        if cmp -s -- "$bookmarks" "$tmp"
+            run rm -- "$tmp"
+        else
+            run mv -T -- "$tmp" "$bookmarks"
+            echo 'Updated the old GitHub bookmark to Projects.'
+        end
+    end
 end
 
 # --- Login screen (greetd) --------------------------------------------------
@@ -484,6 +555,13 @@ test -d "$dotfiles/.config"
 or die "No .config folder found in $dotfiles. Keep install.fish in the top of your dotfiles folder."
 cd "$dotfiles"; or exit 1
 
+# Repair only the writable configuration; no package installation or sudo.
+if contains -- --fix-luciole $argv
+    repair_luciole "$dotfiles"
+    echo 'Luciole repair complete. Reopen Luciole.'
+    exit 0
+end
+
 # Ask for your password once, then keep it "remembered" in the background
 # until the script ends, so it never stops halfway to ask again.
 echo 'Your password is needed to install software:'
@@ -685,6 +763,9 @@ for link in (find $HOME/.config $HOME/.local $HOME/.ssh $HOME/.var -xtype l 2>/d
     end
 end
 
+# Repair existing writable-file links before Stow checks for conflicts.
+repair_luciole "$dotfiles"
+
 # Programs that already ran may have created their own default files.
 # Back those up (as NAME.backup.DATE-TIME) so your versions can be linked.
 set -l stamp (date +%Y%m%d-%H%M%S)
@@ -708,7 +789,9 @@ end
 # their temporary files into this folder by accident.
 set -l stow_args --dir="$dotfiles" --target="$HOME" --no-folding \
     --ignore='(^|/)install(-noninteractive)?\.fish$' \
-    --ignore='^system$'
+    --ignore='^system$' \
+    --ignore='(^|/)\.config/gtk-3\.0/(bookmarks|\.bookmarks\.lock)$' \
+    --ignore='(^|/)\.config/luciole/(settings\.toml|\.settings\.toml\.lock)$'
 # The "linked folders" (see YOUR SETTINGS) are linked whole further below,
 # so Stow skips them.
 for entry in $linked_folders
