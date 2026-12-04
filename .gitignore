@@ -13,3 +13,12 @@ icon-theme.cache
 !.local/state/noctalia/.setup-complete
 .config/noctalia/zz-local.toml
 .config/umbriel/local.toml
+.config/btop/themes/noctalia.theme
+.config/fastfetch/themes/noctalia.jsonc
+.config/ghostty/themes/noctalia
+.config/gtk-3.0/noctalia-extensions.css
+.config/gtk-3.0/noctalia.css
+.config/gtk-4.0/noctalia-extensions.css
+.config/gtk-4.0/noctalia.css
+.config/qt5ct/colors/noctalia.conf
+.config/qt6ct/colors/noctalia.conf
