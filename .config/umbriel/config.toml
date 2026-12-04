@@ -43,3 +43,4 @@ cursor = ""
 
 [environment]
 GTK_IM_MODULE = "simple"
+SSH_AUTH_SOCK = "/run/user/1000/openssh-agent.socket"
