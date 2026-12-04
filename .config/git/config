@@ -1,0 +1,11 @@
+[init]
+	defaultBranch = main
+[user]
+	email = neiva.cesar07@proton.me
+	name = tsora1603
+[url "git@github.com:"]
+	pushInsteadOf = https://github.com/
+[alias]
+	st = status
+	co = checkout
+	lg = log --oneline --graph --decorate
