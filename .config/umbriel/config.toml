@@ -2,6 +2,7 @@
 # Reference: https://docs.noctalia.dev/umbriel/
 # Check against your installed build: umbriel config validate
 
+# ------------------------------------------------------------------ includes
 # Required modules: edit the relevant file in modules/.
 [include]
 files = [
@@ -20,13 +21,22 @@ files = [
 [include.optional]
 files = ["cursor.toml", "noctalia.toml"]
 
+# ------------------------------------------------------------------- session
+[general]
+focus_on_activate = true
+honor_restored_maximize = false
+show_cheatsheet = false
+
+# --------------------------------------------------------------------- input
 # Explicit overrides retained here so they take precedence over optional files.
 [input.cursor]
 follows_focus = true
 
+# -------------------------------------------------------------------- colors
 [colors.border]
 focused = "#7fc8ff"
 unfocused = "#505050"
 
+# ------------------------------------------------------------------- effects
 [effects]
 cursor = ""

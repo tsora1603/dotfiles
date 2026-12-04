@@ -41,7 +41,7 @@ set -l essentials \
     eza fastfetch btop jq ripgrep fd-find fzf \
     lm_sensors smartmontools flatpak fontconfig
 
-# The desktop: shell, terminal, login screen, sound, screenshots, etc.
+# The desktop: shell, terminal, login screen, sound, screenshots, Bluetooth, etc.
 set -l desktop \
     noctalia ghostty qt5ct qt6ct greetd tuigreet \
     pipewire pipewire-pulseaudio pipewire-alsa wireplumber pavucontrol \
@@ -49,7 +49,8 @@ set -l desktop \
     wl-clipboard grim slurp brightnessctl playerctl \
     gvfs gvfs-fuse gvfs-smb gcr gnome-keyring \
     polkit xorg-x11-server-Xwayland \
-    google-noto-color-emoji-fonts
+    google-noto-color-emoji-fonts \
+    bluez
 
 # Gaming. Only installed on normal 64-bit PCs (x86_64).
 # Names ending in .i686 are the 32-bit versions many games still need.
@@ -600,6 +601,10 @@ test $want_codium -eq 1; and set -a packages codium
 
 # Install everything in one go (much faster than one app at a time).
 run sudo -n dnf install -y $packages
+
+# Turn on the Bluetooth service now and at every boot.
+# (It does nothing on computers without Bluetooth.)
+run sudo -n systemctl enable --now bluetooth.service
 
 # ----------------------------------------------------------------------------
 step 4 'Installing Flatpak apps'
