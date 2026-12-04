@@ -1,0 +1,9 @@
+[Unit]
+Description=OpenSSH key agent
+
+[Service]
+ExecStartPre=/usr/bin/rm -f %t/openssh-agent.socket
+ExecStart=/usr/bin/ssh-agent -D -a %t/openssh-agent.socket
+
+[Install]
+WantedBy=default.target

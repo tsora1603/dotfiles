@@ -1,7 +1,7 @@
 # ~/.config/fish/config.fish
 
 # SSH
-set -gx SSH_AUTH_SOCK $XDG_RUNTIME_DIR/gcr/ssh
+set -gx SSH_AUTH_SOCK $XDG_RUNTIME_DIR/openssh-agent.socket
 
 # Aliases
 alias ls='eza --icons=auto -a'

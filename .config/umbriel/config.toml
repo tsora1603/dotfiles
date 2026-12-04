@@ -40,3 +40,6 @@ unfocused = "#505050"
 # ------------------------------------------------------------------- effects
 [effects]
 cursor = ""
+
+[environment]
+GTK_IM_MODULE = "simple"
