@@ -18,7 +18,6 @@
 #  HOW TO RUN IT
 #    fish install.fish                 the full setup (safe to run again)
 #    fish install.fish --system        only re-apply login screen, desktop settings, Noctalia logo
-#    fish install.fish --fix-luciole   repair Luciole files only (no sudo)
 #    CACHYOS_KERNEL=0 fish install.fish    full setup, but skip the kernel
 #    CACHYOS_IN_VM=1 fish install.fish     also try the kernel inside a VM
 #
@@ -554,13 +553,6 @@ set -l dotfiles (dirname (realpath (status filename)))
 test -d "$dotfiles/.config"
 or die "No .config folder found in $dotfiles. Keep install.fish in the top of your dotfiles folder."
 cd "$dotfiles"; or exit 1
-
-# Repair only the writable configuration; no package installation or sudo.
-if contains -- --fix-luciole $argv
-    repair_luciole "$dotfiles"
-    echo 'Luciole repair complete. Reopen Luciole.'
-    exit 0
-end
 
 # Ask for your password once, then keep it "remembered" in the background
 # until the script ends, so it never stops halfway to ask again.
