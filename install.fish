@@ -5,7 +5,8 @@
 #
 #  WHAT IT DOES, IN ORDER
 #    1. Checks the computer and asks for your password once
-#    2. Adds extra software sources (RPM Fusion, Terra, VSCodium)
+#    2. Adds extra software sources (RPM Fusion, Terra, VSCodium) and makes
+#       sure Ghostty comes from Terra
 #    3. Installs system apps with DNF
 #    4. Installs Flatpak apps from Flathub
 #    5. Links your config files from this folder into your home folder (Stow)
@@ -591,13 +592,27 @@ for repo in free nonfree
 end
 set -q rpmfusion[1]; and run sudo -n dnf install -y $rpmfusion
 
-# Terra: Umbriel, Luciole and other newer software.
+# Terra: Umbriel, Luciole, Ghostty and other newer software.
 # (Its signing key is checked, so downloads can't be tampered with.)
 if not rpm -q --quiet terra-release
     set -l terra "https://repos.fyralabs.com/terra$fedora"
     run sudo -n dnf install -y --repofrompath "terra,$terra" \
         --setopt="terra.gpgkey=$terra/key.asc" \
         --setopt=terra.gpgcheck=1 terra-release
+end
+
+# Ghostty comes from Terra only. The scottames/ghostty COPR packages Ghostty
+# differently: its Ghostty clashes with Terra's ghostty-fish-completion and
+# makes every "dnf upgrade" fail. If that source is here, remove it and move
+# an installed Ghostty over to Terra's build (this can mean a slightly older
+# version until Terra catches up).
+set -l ghostty_copr copr:copr.fedorainfracloud.org:scottames:ghostty
+if sudo -n dnf -q repo list --all 2>/dev/null | string match -q -- "*$ghostty_copr*"
+    echo 'Removing the scottames/ghostty COPR (Ghostty now comes from Terra).'
+    run sudo -n dnf -y copr remove scottames/ghostty
+    if rpm -q --quiet ghostty
+        run sudo -n dnf -y distro-sync ghostty
+    end
 end
 
 # VSCodium: the code editor (as a normal app, so it can use your terminal tools).
