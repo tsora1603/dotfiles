@@ -2,8 +2,16 @@
 
 [animation.windows_in]
 enabled = true
-style = "slide"
+effect = "slide-down"
+curve = "spring:1,800"
 
 [animation.windows_out]
 enabled = true
-style = "slide"
+effect = "slide-down"
+curve = "spring:1,800"
+
+[animation.scratchpad]
+enabled = true
+effect = "slide-down"
+curve = "spring:1,800"
+dim = 0

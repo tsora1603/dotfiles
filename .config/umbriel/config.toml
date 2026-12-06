@@ -6,6 +6,7 @@
 # Required modules: edit the relevant file in modules/.
 [include]
 files = [
+    "effects/slide-down.toml",
     "modules/general.toml",
     "modules/outputs.toml",
     "modules/input.toml",

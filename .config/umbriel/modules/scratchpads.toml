@@ -6,4 +6,11 @@ layout.mode = "scrolling"
 
 [[scratchpad]]
 name = "󰊠"
+spawn_when_empty = "ghostty --class=dev.tsora.dropdown"
+hide_when_empty = true
 layout.mode = "stacking"
+
+[[scratchpad]]
+name = ""
+spawn_when_empty = "luciole"
+hide_when_empty = true

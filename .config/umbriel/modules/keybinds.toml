@@ -6,7 +6,7 @@
 
 "Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
 
-"Mod+T" = { action = "spawn ghostty", repeat = false }
+"Mod+T" = { action = "scratchpad-toggle 󰊠", repeat = false }
 "Mod" = "spawn noctalia msg panel-toggle launcher"
 "Mod+Tab" = { action = "overview-toggle", repeat = false }
 "Mod+Space" = { action = "window-focus-switch-floating", repeat = false }
@@ -144,4 +144,4 @@
 "Ctrl+Alt+Delete" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
 
 "Mod+Shift+P" = "dpms-off"
-"Mod+E" = { action = "spawn luciole", repeat = false }
+"Mod+E" = { action = "scratchpad-toggle ", repeat = false }

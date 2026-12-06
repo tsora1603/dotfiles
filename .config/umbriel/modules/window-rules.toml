@@ -16,10 +16,6 @@ default_floating_size_px = { width = 1000, height = 700 }
 default_floating = true
 
 [[window_rule]]
-match.app_id = '(^|[.])[Ll][Uu][Cc][Ii][Oo][Ll][Ee]$'
-default_floating = true
-
-[[window_rule]]
 match.app_id = 'dev.noctalia.UmbrielSharePicker'
 default_floating = true
 
@@ -58,6 +54,22 @@ default_floating_size_px = { width = 854, height = 86 }
 default_position = { x = 0, y = -16, anchor = "bottom" }
 default_pinned = true
 default_floating = true
+
+[[window_rule]]
+match.app_id = '^dev[.]tsora[.]dropdown$'
+default_scratchpad = "󰊠"
+default_floating = true
+default_floating_size = { width = 0.35, height = 0.5 }
+default_position = { x = 0, y = 0, anchor = "top" }
+default_focused = true
+
+[[window_rule]]
+match.app_id = '(^|[.])[Ll][Uu][Cc][Ii][Oo][Ll][Ee]$'
+default_scratchpad = ""
+default_floating = true
+default_floating_size = { width = 0.35, height = 0.5 }
+default_position = { x = 0, y = 0, anchor = "top" }
+default_focused = true
 
 # Noctalia settings: replacement for the usual floating settings rule.
 [[window_rule]]
