@@ -2,3 +2,8 @@ font-family = MesloLGS Nerd Font
 font-size = 12
 background-opacity = 0.90
 theme = noctalia
+
+keybind = alt+t=new_tab
+keybind = alt+right=next_tab
+keybind = alt+left=previous_tab
+keybind = alt+q=close_tab
