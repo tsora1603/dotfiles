@@ -1,3 +1,6 @@
-
-
 @import url("noctalia.css");
+
+/* Full-color buuf close icon on tabs instead of a recolored mask */
+.tab-close-button {
+  -gtk-icon-style: regular;
+}
