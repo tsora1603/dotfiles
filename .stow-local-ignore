@@ -1,1 +1,20 @@
+# Files and folders stow should NOT link into your home folder.
+# This file replaces stow's built-in list, so its usual entries are repeated here.
+\.git
+\.gitignore
+\.gitmodules
+\.stow-local-ignore
 \.stowrc
+^/README.*
+^/LICENSE.*
+
+# Handled by install.fish, not linked
+^/install(-noninteractive)?\.fish
+^/system
+^/wallpapers
+
+# Writable copies, not links (apps rewrite these and would break the link)
+^/\.config/gtk-3\.0/bookmarks
+^/\.config/gtk-3\.0/\.bookmarks\.lock
+^/\.config/luciole/settings\.toml
+^/\.config/luciole/\.settings\.toml\.lock
