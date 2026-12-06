@@ -2,12 +2,8 @@
 
 [animation.windows_in]
 enabled = true
-curve = "spring:1,900"
-style = "popin"
-scale = 0.5
+style = "slide"
 
 [animation.windows_out]
 enabled = true
-curve = "spring:1,1400"
-style = "popin"
-scale = 0.8
+style = "slide"
