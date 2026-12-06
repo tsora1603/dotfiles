@@ -3,3 +3,7 @@
 [[scratchpad]]
 name = "󱂬"
 layout.mode = "scrolling"
+
+[[scratchpad]]
+name = "󰊠"
+layout.mode = "stacking"

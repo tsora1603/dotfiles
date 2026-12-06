@@ -10,6 +10,12 @@ match.is_floating = true
 blur_optimized = false
 
 [[window_rule]]
+match.app_id = 'app.zen_browser.zen'
+match.title = '^Little Zen$'
+default_floating_size_px = { width = 1000, height = 700 }
+default_floating = true
+
+[[window_rule]]
 match.app_id = '(^|[.])[Ll][Uu][Cc][Ii][Oo][Ll][Ee]$'
 default_floating = true
 

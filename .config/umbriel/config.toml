@@ -11,6 +11,7 @@ files = [
     "modules/input.toml",
     "modules/layout.toml",
     "modules/appearance.toml",
+    "modules/animation.toml",
     "modules/window-rules.toml",
     "modules/layer-rules.toml",
     "modules/keybinds.toml",
