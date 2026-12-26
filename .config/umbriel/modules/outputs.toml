@@ -1,7 +1,7 @@
 # Monitor modes, positions, rotation and workspace axes.
 
 [output.DP-1]
-mode = "3440x1440@99.997"
+mode = "3440x1440@159.962"
 scale = 1.0
 transform = "normal"
 position = [5360, 1486]
